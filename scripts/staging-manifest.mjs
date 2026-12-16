@@ -169,6 +169,8 @@ export const STAGING_MIGRATION_MANIFEST = [
   { file: "20261216091000_talent_categories.sql" },
   { file: "20261216100000_talent_profiles.sql" },
   { file: "20261216101000_talent_discovery.sql" },
+  { file: "20261216110000_talent_bookings_messages.sql" },
+  { file: "20261216111000_talent_discovery_ratings.sql" },
 ];
 
 /** Readiness probes for master-checklist verification (staging). */
@@ -357,7 +359,7 @@ export const STAGING_READINESS_CHECKS = [
     id: "talent_search_public",
     label: "search_talent() is callable by anonymous visitors",
     sql: `select coalesce(has_function_privilege(
-      'anon', 'public.search_talent(text,text,text,text,boolean,integer,integer)', 'execute'
+      'anon', 'public.search_talent(text,text,text,text,boolean,numeric,integer,integer)', 'execute'
     ), false) as ok`,
   },
   {
@@ -367,6 +369,33 @@ export const STAGING_READINESS_CHECKS = [
       'authenticated',
       'public.admin_set_talent_verification(uuid,text,boolean,text,uuid)',
       'execute'
+    ) as ok`,
+  },
+  {
+    id: "talent_conversations_rls",
+    label: "conversations and messages have row-level security",
+    sql: `select bool_and(c.relrowsecurity) as ok
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public'
+        and c.relname in ('conversations', 'conversation_messages', 'content_reports',
+          'talent_reviews', 'quote_broadcasts')`,
+  },
+  {
+    id: "talent_booking_signed_in_only",
+    label: "request_talent_booking() is not callable by anonymous visitors",
+    sql: `select not has_function_privilege(
+      'anon',
+      'public.request_talent_booking(text,uuid,timestamptz,text,text,text,boolean)',
+      'execute'
+    ) as ok`,
+  },
+  {
+    id: "talent_moderation_private",
+    label: "report moderation is not callable by signed-in users",
+    sql: `select not has_function_privilege(
+      'authenticated', 'public.admin_list_content_reports(text)', 'execute'
+    ) and not has_function_privilege(
+      'authenticated', 'public.admin_set_talent_review_status(uuid,text)', 'execute'
     ) as ok`,
   },
 ];

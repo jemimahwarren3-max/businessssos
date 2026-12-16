@@ -10,7 +10,16 @@ import {
   WORK_MODE_LABEL,
   type TalentProfile,
 } from "@/lib/talent/talent.contract";
-import { getPublicTalentProfileFn } from "@/lib/talent/talent.functions";
+import {
+  getPublicTalentProfileFn,
+  getPublicTalentReviewsFn,
+  getPublicTalentServicesFn,
+} from "@/lib/talent/talent.functions";
+import {
+  ReportButton,
+  TalentReviewsSection,
+  TalentServicesSection,
+} from "@/components/talent/talent-requests";
 
 function talentUrl(slug: string): string {
   return `${configuredPlatformOrigin() ?? "http://localhost:8080"}/talent/${slug}`;
@@ -25,7 +34,17 @@ export const Route = createFileRoute("/talent/$slug")({
   loader: async ({ params }) => {
     const profile = await getPublicTalentProfileFn({ data: { slug: params.slug } });
     if (!profile) throw notFound();
-    return { profile };
+    const [services, reviews] = await Promise.all([
+      getPublicTalentServicesFn({ data: { slug: params.slug } }).catch((error: unknown) => {
+        console.error("[businessos] talent services", error);
+        return null;
+      }),
+      getPublicTalentReviewsFn({ data: { slug: params.slug } }).catch((error: unknown) => {
+        console.error("[businessos] talent reviews", error);
+        return null;
+      }),
+    ]);
+    return { profile, services, reviews };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: `Talent | ${BRAND.name}` }] };
@@ -84,7 +103,7 @@ function TalentNotFound() {
 }
 
 function TalentPage() {
-  const { profile } = Route.useLoaderData();
+  const { profile, services, reviews } = Route.useLoaderData();
   const shareText = encodeURIComponent(
     `${profile.display_name} on ${BRAND.name}: ${talentUrl(profile.slug)}`,
   );
@@ -122,12 +141,18 @@ function TalentPage() {
                 {WORK_MODE_LABEL[profile.work_mode]}
                 {" · "}
                 {AVAILABILITY_LABEL[profile.availability]}
+                {reviews && reviews.average !== null && reviews.count > 0
+                  ? ` · ★ ${reviews.average.toFixed(1)} (${reviews.count})`
+                  : ""}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Button asChild>
+                <a href="#services">Book or ask</a>
+              </Button>
               {profile.storefront_slug ? (
-                <Button asChild>
-                  <a href={`/store/${profile.storefront_slug}`}>Book or buy</a>
+                <Button asChild variant="outline">
+                  <a href={`/store/${profile.storefront_slug}`}>Visit shop</a>
                 </Button>
               ) : null}
               <Button asChild variant="outline">
@@ -215,6 +240,18 @@ function TalentPage() {
           </section>
         ) : null}
 
+        {services ? (
+          <TalentServicesSection
+            slug={profile.slug}
+            displayName={profile.display_name}
+            services={services}
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Services could not be loaded right now. Please refresh the page.
+          </p>
+        )}
+
         {profile.portfolio.length ? (
           <section>
             <h2 className="text-lg font-semibold">Work</h2>
@@ -285,6 +322,16 @@ function TalentPage() {
             </ul>
           </section>
         ) : null}
+        {reviews ? <TalentReviewsSection reviews={reviews} /> : null}
+
+        <footer className="border-t border-border pt-4">
+          <ReportButton
+            targetKind="profile"
+            targetId={profile.business_id}
+            label="Report this profile"
+            redirectSlug={profile.slug}
+          />
+        </footer>
       </article>
     </CustomerShoppingShell>
   );

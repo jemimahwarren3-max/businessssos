@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { BRAND } from "@/lib/brand";
 import { savedCartCount } from "@/lib/storefront/cart-registry";
+import { discoverSearch } from "@/lib/talent/talent.contract";
 import { cn } from "@/lib/utils";
 
 const NAV = [
+  { to: "/discover" as const, label: "Find talent", search: discoverSearch() },
+  { to: "/requests" as const, label: "My requests" },
   { to: "/stores" as const, label: "Browse stores" },
   { to: "/market" as const, label: "Search products", search: { q: "", category: "" } as const },
   { to: "/market/carts" as const, label: "Cart", cart: true as const },

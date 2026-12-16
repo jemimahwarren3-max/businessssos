@@ -1,5 +1,6 @@
+import { discoverSearch } from "@/lib/talent/talent.contract";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createFileRoute, isRedirect, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, isRedirect, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -421,6 +422,17 @@ function Onboarding() {
               </div>
             </div>
           </OnboardingCard>
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            Here to hire or book someone? You do not need a business.{" "}
+            <Link to="/discover" search={discoverSearch()} className="font-medium underline">
+              Find talent
+            </Link>{" "}
+            or see{" "}
+            <Link to="/requests" className="font-medium underline">
+              your requests
+            </Link>
+            .
+          </p>
         </>
       ) : null}
 

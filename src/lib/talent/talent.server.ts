@@ -7,8 +7,23 @@ import {
   extensionForKind,
   sniffProductImage,
 } from "@/lib/product-media";
+import { z } from "zod";
 import {
   DISCOVER_PAGE_SIZE,
+  conversationSchema,
+  conversationSummarySchema,
+  myRequestsSchema,
+  publicReviewsSchema,
+  publicServiceSchema,
+  type BookingRequestInput,
+  type Conversation,
+  type ConversationSummary,
+  type MyRequests,
+  type PublicReviews,
+  type PublicService,
+  type QuoteRequestInput,
+  type ReportInput,
+  type ReviewInput,
   discoverResultSchema,
   talentProfileSchema,
   type DiscoverResult,
@@ -21,7 +36,7 @@ import {
 
 type RpcResult = { data: Json | null; error: { message?: string; code?: string } | null };
 
-async function untypedRpc(
+export async function untypedRpc(
   client: Db,
   fn: string,
   args: Record<string, unknown>,
@@ -200,6 +215,7 @@ export async function loadDiscover(search: DiscoverSearch): Promise<DiscoverResu
     _city: search.city,
     _work_mode: search.mode,
     _verified_only: search.verified,
+    _min_rating: search.rating > 0 ? search.rating : null,
     _limit: DISCOVER_PAGE_SIZE,
     _offset: (search.page - 1) * DISCOVER_PAGE_SIZE,
   });
@@ -210,4 +226,193 @@ export async function loadDiscover(search: DiscoverSearch): Promise<DiscoverResu
     throw new AppError("Search is not available right now. Please try again.");
   }
   return parsed.data;
+}
+
+function parseWith<T>(
+  context: string,
+  result: RpcResult,
+  schema: z.ZodType<T>,
+  fallback: string,
+): T {
+  if (result.error) talentFail(context, result.error);
+  const parsed = schema.safeParse(result.data);
+  if (!parsed.success) {
+    console.error(`[businessos] ${context} payload`, parsed.error.flatten());
+    throw new AppError(fallback);
+  }
+  return parsed.data;
+}
+
+export async function loadPublicTalentServices(slug: string): Promise<PublicService[]> {
+  const result = await untypedRpc(createAnonClient(), "get_public_talent_services", {
+    _slug: slug,
+  });
+  return parseWith(
+    "load talent services",
+    result,
+    z.array(publicServiceSchema),
+    "Services could not be loaded. Please try again.",
+  );
+}
+
+export async function loadPublicTalentSlots(
+  slug: string,
+  serviceId: string,
+  date: string,
+): Promise<string[]> {
+  const result = await untypedRpc(createAnonClient(), "list_public_talent_slots", {
+    _slug: slug,
+    _service_id: serviceId,
+    _on: date,
+  });
+  return parseWith(
+    "load talent slots",
+    result,
+    z.array(z.string()),
+    "Times could not be loaded. Please try again.",
+  );
+}
+
+export async function loadPublicTalentReviews(slug: string): Promise<PublicReviews> {
+  const result = await untypedRpc(createAnonClient(), "get_public_talent_reviews", { _slug: slug });
+  return parseWith(
+    "load talent reviews",
+    result,
+    publicReviewsSchema,
+    "Reviews could not be loaded. Please try again.",
+  );
+}
+
+const bookingResultSchema = z.object({
+  booking_id: z.string().uuid(),
+  status: z.string(),
+  conversation_id: z.string().uuid().nullable(),
+});
+
+export async function requestTalentBooking(supabase: Db, input: BookingRequestInput) {
+  const result = await untypedRpc(supabase, "request_talent_booking", {
+    _slug: input.slug,
+    _service_id: input.serviceId,
+    _starts_at: input.startsAt,
+    _customer_name: input.name,
+    _customer_phone: input.phone,
+    _notes: input.notes,
+    _adult_confirmed: input.adultConfirmed,
+  });
+  return parseWith(
+    "request talent booking",
+    result,
+    bookingResultSchema,
+    "Your request could not be sent. Please try again.",
+  );
+}
+
+const quoteResultSchema = z.object({
+  sent: z.coerce.number(),
+  broadcast_id: z.string().uuid().nullable(),
+});
+
+export async function requestTalentQuotes(supabase: Db, input: QuoteRequestInput) {
+  const result = await untypedRpc(supabase, "request_talent_quotes", {
+    _slugs: input.slugs,
+    _service_id: input.serviceId,
+    _customer_name: input.name,
+    _customer_phone: input.phone,
+    _description: input.description,
+    _preferred_date: input.preferredDate,
+    _adult_confirmed: input.adultConfirmed,
+  });
+  return parseWith(
+    "request talent quotes",
+    result,
+    quoteResultSchema,
+    "Your request could not be sent. Please try again.",
+  );
+}
+
+export async function loadMyTalentRequests(supabase: Db): Promise<MyRequests> {
+  const result = await untypedRpc(supabase, "get_my_talent_requests", {});
+  if (result.error) talentFail("load my requests", result.error);
+  if (result.data === null) return { bookings: [], quotes: [] };
+  return parseWith(
+    "load my requests",
+    result,
+    myRequestsSchema,
+    "Your requests could not be loaded. Please try again.",
+  );
+}
+
+export async function cancelMyTalentBooking(supabase: Db, bookingId: string): Promise<void> {
+  const result = await untypedRpc(supabase, "cancel_my_talent_booking", {
+    _booking_id: bookingId,
+  });
+  if (result.error) talentFail("cancel booking", result.error);
+}
+
+export async function submitTalentReview(supabase: Db, input: ReviewInput): Promise<void> {
+  const result = await untypedRpc(supabase, "submit_talent_review", {
+    _booking_id: input.bookingId,
+    _rating: input.rating,
+    _body: input.body,
+  });
+  if (result.error) talentFail("submit review", result.error);
+}
+
+export async function listMyConversations(
+  supabase: Db,
+  businessId: string | null,
+): Promise<ConversationSummary[]> {
+  const result = await untypedRpc(supabase, "list_my_conversations", {
+    _business_id: businessId,
+  });
+  return parseWith(
+    "list conversations",
+    result,
+    z.array(conversationSummarySchema),
+    "Messages could not be loaded. Please try again.",
+  );
+}
+
+export async function loadConversation(supabase: Db, id: string): Promise<Conversation> {
+  const result = await untypedRpc(supabase, "get_conversation", { _conversation_id: id });
+  return parseWith(
+    "load conversation",
+    result,
+    conversationSchema,
+    "This conversation could not be loaded. Please try again.",
+  );
+}
+
+export async function sendConversationMessage(
+  supabase: Db,
+  conversationId: string,
+  body: string,
+): Promise<void> {
+  const result = await untypedRpc(supabase, "send_conversation_message", {
+    _conversation_id: conversationId,
+    _body: body,
+  });
+  if (result.error) talentFail("send message", result.error);
+}
+
+export async function setConversationBlocked(
+  supabase: Db,
+  conversationId: string,
+  blocked: boolean,
+): Promise<void> {
+  const result = await untypedRpc(supabase, "set_conversation_blocked", {
+    _conversation_id: conversationId,
+    _blocked: blocked,
+  });
+  if (result.error) talentFail("block conversation", result.error);
+}
+
+export async function reportContent(supabase: Db, input: ReportInput): Promise<void> {
+  const result = await untypedRpc(supabase, "report_content", {
+    _target_kind: input.targetKind,
+    _target_id: input.targetId,
+    _reason: input.reason,
+    _detail: input.detail,
+  });
+  if (result.error) talentFail("report content", result.error);
 }

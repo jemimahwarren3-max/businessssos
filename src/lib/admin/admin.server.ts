@@ -18,7 +18,11 @@ import { AppError, dbFail, invalidateWorkspaceCacheForBusiness } from "@/lib/bus
 import { getMfaStatus } from "@/lib/auth/mfa.server";
 import {
   VERIFICATION_LABEL,
+  adminReportSchema,
+  adminReviewSchema,
   adminTalentRowSchema,
+  type AdminReport,
+  type AdminReview,
   type AdminTalentRow,
   type AdminVerificationInput,
 } from "@/lib/talent/talent.contract";
@@ -736,6 +740,65 @@ export async function setTalentVerificationAdmin(
     input.verified ? "talent.verification.grant" : "talent.verification.revoke",
     input.note,
     { business_id: input.businessId, kind: input.kind, label: VERIFICATION_LABEL[input.kind] },
+  );
+  return { ok: true as const };
+}
+
+export async function listContentReportsAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  status: "open" | "resolved" | "dismissed" | null,
+): Promise<AdminReport[]> {
+  await requireAdmin(userId, tokens);
+  const { data, error } = await untypedRpc("admin_list_content_reports", { _status: status });
+  if (error) dbFail("list content reports", error);
+  return adminReportSchema.array().parse(data ?? []);
+}
+
+export async function resolveContentReportAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  input: { reportId: string; status: "open" | "resolved" | "dismissed"; note: string },
+) {
+  await requireAdmin(userId, tokens);
+  const { error } = await untypedRpc("admin_resolve_content_report", {
+    _report_id: input.reportId,
+    _status: input.status,
+    _note: input.note,
+  });
+  if (error) dbFail("resolve content report", error);
+  await logPlatformAudit(userId, `talent.report.${input.status}`, input.note, {
+    report_id: input.reportId,
+  });
+  return { ok: true as const };
+}
+
+export async function listTalentReviewsAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+): Promise<AdminReview[]> {
+  await requireAdmin(userId, tokens);
+  const { data, error } = await untypedRpc("admin_list_talent_reviews", { _limit: 100 });
+  if (error) dbFail("list talent reviews", error);
+  return adminReviewSchema.array().parse(data ?? []);
+}
+
+export async function setTalentReviewStatusAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  input: { reviewId: string; status: "published" | "hidden"; note: string },
+) {
+  await requireAdmin(userId, tokens);
+  const { error } = await untypedRpc("admin_set_talent_review_status", {
+    _review_id: input.reviewId,
+    _status: input.status,
+  });
+  if (error) dbFail("set review status", error);
+  await logPlatformAudit(
+    userId,
+    input.status === "hidden" ? "talent.review.hide" : "talent.review.show",
+    input.note,
+    { review_id: input.reviewId },
   );
   return { ok: true as const };
 }

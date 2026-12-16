@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatMoney } from "@/lib/format";
 
 export const WORK_MODES = ["in_person", "remote", "both"] as const;
 export const AVAILABILITY = ["available", "busy", "unavailable"] as const;
@@ -207,6 +208,7 @@ export const discoverSearchSchema = z.object({
     .catch("")
     .default(""),
   verified: z.coerce.boolean().catch(false).default(false),
+  rating: z.coerce.number().int().min(0).max(5).catch(0).default(0),
   page: z.coerce.number().int().min(1).max(80).catch(1).default(1),
 });
 export type DiscoverSearch = z.infer<typeof discoverSearchSchema>;
@@ -225,6 +227,10 @@ export const discoverResultSchema = z.object({
       cover_image: z.string().nullable(),
       category: z.string().nullable(),
       verified_count: z.coerce.number(),
+      rating_average: z.coerce.number().nullable().default(null),
+      rating_count: z.coerce.number().default(0),
+      from_price: z.coerce.number().nullable().default(null),
+      currency: z.string().nullable().default(null),
     }),
   ),
 });
@@ -255,3 +261,253 @@ export const adminVerificationInputSchema = z.object({
   note: z.string().trim().min(4, "Write down what you checked.").max(500),
 });
 export type AdminVerificationInput = z.infer<typeof adminVerificationInputSchema>;
+
+// Phase 2: services, bookings, quotes, messages, reviews and reports.
+
+export const PRICING_TYPES = [
+  "fixed",
+  "hourly",
+  "per_session",
+  "per_event",
+  "per_person",
+  "per_project",
+  "quote",
+] as const;
+export type PricingType = (typeof PRICING_TYPES)[number];
+
+export const PRICING_SUFFIX: Record<PricingType, string> = {
+  fixed: "",
+  hourly: " an hour",
+  per_session: " a session",
+  per_event: " an event",
+  per_person: " a person",
+  per_project: " a project",
+  quote: "",
+};
+
+export const PRICING_LABEL: Record<PricingType, string> = {
+  fixed: "Fixed price",
+  hourly: "Per hour",
+  per_session: "Per session",
+  per_event: "Per event",
+  per_person: "Per person",
+  per_project: "Per project",
+  quote: "Price on request",
+};
+
+export function formatTalentPrice(
+  price: number | null,
+  currency: string | null,
+  pricingType: PricingType,
+): string {
+  if (pricingType === "quote" || price === null || price <= 0) return "Price on request";
+  return `${formatMoney(price, currency || "USD")}${PRICING_SUFFIX[pricingType]}`;
+}
+
+export const publicServiceSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  description: z.string(),
+  price: z.coerce.number().nullable(),
+  currency: z.string().nullable(),
+  duration_minutes: z.coerce.number().nullable(),
+  pricing_type: z.enum(PRICING_TYPES),
+  requires_booking: z.boolean(),
+  image_url: z.string().nullable(),
+});
+export type PublicService = z.infer<typeof publicServiceSchema>;
+
+export const publicReviewsSchema = z.object({
+  count: z.coerce.number(),
+  average: z.coerce.number().nullable(),
+  items: z.array(
+    z.object({
+      id: z.string().uuid(),
+      rating: z.coerce.number(),
+      body: z.string(),
+      display_name: z.string(),
+      created_at: z.string(),
+    }),
+  ),
+});
+export type PublicReviews = z.infer<typeof publicReviewsSchema>;
+
+const phoneSchema = z
+  .string()
+  .trim()
+  .max(30)
+  .refine((v) => v.replace(/\D/g, "").length >= 7, "Enter a phone number they can reach you on.");
+const nameSchema = z.string().trim().min(2, "Enter your name.").max(80);
+const adultSchema = z.literal(true, {
+  errorMap: () => ({ message: "Confirm that you are 18 or older." }),
+});
+
+export const bookingRequestSchema = z.object({
+  slug: z.string().trim().toLowerCase().max(60),
+  serviceId: z.string().uuid(),
+  startsAt: z.string().datetime({ offset: true }),
+  name: nameSchema,
+  phone: phoneSchema,
+  notes: z.string().trim().max(1000).default(""),
+  adultConfirmed: adultSchema,
+});
+export type BookingRequestInput = z.infer<typeof bookingRequestSchema>;
+
+export const QUOTE_MAX_TALENTS = 5;
+
+export const quoteRequestSchema = z.object({
+  slugs: z
+    .array(z.string().trim().toLowerCase().max(60))
+    .min(1, "Choose at least one person.")
+    .max(QUOTE_MAX_TALENTS, `You can ask up to ${QUOTE_MAX_TALENTS} people at once.`),
+  serviceId: z.string().uuid().nullable().default(null),
+  name: nameSchema,
+  phone: phoneSchema,
+  description: z.string().trim().min(10, "Describe what you need in a sentence or two.").max(2000),
+  preferredDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .default(null),
+  adultConfirmed: adultSchema,
+});
+export type QuoteRequestInput = z.infer<typeof quoteRequestSchema>;
+
+export const BOOKING_STATUS_LABEL: Record<string, string> = {
+  pending: "Waiting for reply",
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  no_show: "Missed",
+};
+
+export const myRequestsSchema = z.object({
+  bookings: z.array(
+    z.object({
+      id: z.string().uuid(),
+      status: z.string(),
+      starts_at: z.string(),
+      ends_at: z.string().nullable(),
+      service_name: z.string(),
+      talent_name: z.string(),
+      talent_slug: z.string().nullable(),
+      conversation_id: z.string().uuid().nullable(),
+      review: z.object({ rating: z.coerce.number(), body: z.string() }).nullable(),
+    }),
+  ),
+  quotes: z.array(
+    z.object({
+      id: z.string().uuid(),
+      status: z.string(),
+      created_at: z.string(),
+      preferred_date: z.string().nullable(),
+      description: z.string().nullable(),
+      service_name: z.string().nullable(),
+      talent_name: z.string(),
+      talent_slug: z.string().nullable(),
+      broadcast_id: z.string().uuid().nullable(),
+      conversation_id: z.string().uuid().nullable(),
+    }),
+  ),
+});
+export type MyRequests = z.infer<typeof myRequestsSchema>;
+
+export const reviewInputSchema = z.object({
+  bookingId: z.string().uuid(),
+  rating: z.coerce.number().int().min(1, "Choose a rating.").max(5),
+  body: z.string().trim().min(10, "Write at least a sentence.").max(1500),
+});
+export type ReviewInput = z.infer<typeof reviewInputSchema>;
+
+export const conversationSummarySchema = z.object({
+  id: z.string().uuid(),
+  subject_kind: z.enum(["booking", "quote"]),
+  subject_label: z.string(),
+  other_name: z.string(),
+  last_message_at: z.string(),
+  last_message: z.string().nullable(),
+  unread: z.boolean(),
+  closed: z.boolean(),
+});
+export type ConversationSummary = z.infer<typeof conversationSummarySchema>;
+
+export const conversationSchema = z.object({
+  id: z.string().uuid(),
+  my_side: z.enum(["business", "customer"]),
+  business_id: z.string().uuid(),
+  subject_kind: z.enum(["booking", "quote"]),
+  subject_id: z.string().uuid(),
+  subject_label: z.string(),
+  customer_name: z.string(),
+  talent_name: z.string(),
+  talent_slug: z.string().nullable(),
+  blocked_by_me: z.boolean(),
+  blocked_by_them: z.boolean(),
+  messages: z.array(
+    z.object({
+      id: z.string().uuid(),
+      side: z.enum(["business", "customer"]),
+      body: z.string(),
+      created_at: z.string(),
+    }),
+  ),
+});
+export type Conversation = z.infer<typeof conversationSchema>;
+
+export const messageInputSchema = z.object({
+  conversationId: z.string().uuid(),
+  body: z.string().trim().min(1, "Write a message.").max(2000),
+});
+
+export const REPORT_REASONS = [
+  "spam",
+  "scam",
+  "abuse",
+  "inappropriate",
+  "impersonation",
+  "other",
+] as const;
+export const REPORT_REASON_LABEL: Record<(typeof REPORT_REASONS)[number], string> = {
+  spam: "Spam",
+  scam: "Scam or fraud",
+  abuse: "Abuse or harassment",
+  inappropriate: "Inappropriate content",
+  impersonation: "Pretending to be someone else",
+  other: "Something else",
+};
+
+export const reportInputSchema = z.object({
+  targetKind: z.enum(["profile", "conversation"]),
+  targetId: z.string().uuid(),
+  reason: z.enum(REPORT_REASONS),
+  detail: z.string().trim().max(1000).default(""),
+});
+export type ReportInput = z.infer<typeof reportInputSchema>;
+
+export const adminReportSchema = z.object({
+  id: z.string().uuid(),
+  target_kind: z.enum(["profile", "conversation"]),
+  target_id: z.string().uuid(),
+  business_id: z.string().uuid().nullable(),
+  business_name: z.string().nullable(),
+  talent_slug: z.string().nullable(),
+  reason: z.enum(REPORT_REASONS),
+  detail: z.string().nullable(),
+  status: z.enum(["open", "resolved", "dismissed"]),
+  admin_note: z.string().nullable(),
+  created_at: z.string(),
+});
+export type AdminReport = z.infer<typeof adminReportSchema>;
+
+export const adminReviewSchema = z.object({
+  id: z.string().uuid(),
+  business_id: z.string().uuid(),
+  talent_name: z.string(),
+  talent_slug: z.string().nullable(),
+  rating: z.coerce.number(),
+  body: z.string(),
+  display_name: z.string(),
+  status: z.enum(["published", "hidden"]),
+  created_at: z.string(),
+});
+export type AdminReview = z.infer<typeof adminReviewSchema>;

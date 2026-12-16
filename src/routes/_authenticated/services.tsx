@@ -1,4 +1,10 @@
 import { useEffect, useState } from "react";
+import {
+  PRICING_LABEL,
+  PRICING_SUFFIX,
+  PRICING_TYPES,
+  type PricingType,
+} from "@/lib/talent/talent.contract";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -71,7 +77,7 @@ const EMPTY = {
   categoryId: "",
   price: "0",
   durationMinutes: "60",
-  pricingType: "fixed" as "fixed" | "quote",
+  pricingType: "fixed" as PricingType,
   requiresBooking: true,
   published: false,
   isActive: true,
@@ -308,7 +314,7 @@ function ServicesPage() {
                   {row.durationMinutes} min
                   {row.pricingType === "quote"
                     ? " · Quote"
-                    : ` · ${formatMoney(row.price, currency)}`}
+                    : ` · ${formatMoney(row.price, currency)}${PRICING_SUFFIX[row.pricingType]}`}
                   {row.published ? " · On storefront" : " · Hidden"}
                   {row.isActive ? "" : " · Off"}
                 </p>
@@ -420,15 +426,18 @@ function ServicesPage() {
                 <Select
                   value={form.pricingType}
                   onValueChange={(value) =>
-                    setForm((prev) => ({ ...prev, pricingType: value as "fixed" | "quote" }))
+                    setForm((prev) => ({ ...prev, pricingType: value as PricingType }))
                   }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="fixed">Fixed price</SelectItem>
-                    <SelectItem value="quote">Quotation</SelectItem>
+                    {PRICING_TYPES.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {type === "quote" ? "Quotation" : PRICING_LABEL[type]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

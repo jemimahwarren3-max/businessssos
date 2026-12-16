@@ -44,6 +44,7 @@ import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticated/invoices'
 import { Route as AuthenticatedLayByRouteImport } from './routes/_authenticated/lay-by'
+import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOnlineOrdersRouteImport } from './routes/_authenticated/online-orders'
@@ -53,6 +54,7 @@ import { Route as AuthenticatedPurchaseOrdersRouteImport } from './routes/_authe
 import { Route as AuthenticatedQuotesRouteImport } from './routes/_authenticated/quotes'
 import { Route as AuthenticatedRecurringInvoicesRouteImport } from './routes/_authenticated/recurring-invoices'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
+import { Route as AuthenticatedRequestsRouteImport } from './routes/_authenticated/requests'
 import { Route as AuthenticatedSaleHistoryRouteImport } from './routes/_authenticated/sale-history'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
@@ -70,6 +72,7 @@ import { Route as AdminIntegrationsRouteImport } from './routes/admin/integratio
 import { Route as AdminOperationsRouteImport } from './routes/admin/operations'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminPersonalizeRouteImport } from './routes/admin/personalize'
+import { Route as AdminReportsRouteImport } from './routes/admin/reports'
 import { Route as AdminStoresRouteImport } from './routes/admin/stores'
 import { Route as AdminSystemRouteImport } from './routes/admin/system'
 import { Route as AdminTalentRouteImport } from './routes/admin/talent'
@@ -86,6 +89,7 @@ import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as MarketCartsRouteImport } from './routes/market.carts'
 import { Route as StoreSlugRouteImport } from './routes/store.$slug'
 import { Route as TalentSlugRouteImport } from './routes/talent.$slug'
+import { Route as AuthenticatedConversationIdRouteImport } from './routes/_authenticated/conversation.$id'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings.account'
 import { Route as AuthenticatedSettingsAuditLogRouteImport } from './routes/_authenticated/settings.audit-log'
 import { Route as AuthenticatedSettingsBillingRouteImport } from './routes/_authenticated/settings.billing'
@@ -278,6 +282,11 @@ const AuthenticatedLayByRoute = AuthenticatedLayByRouteImport.update({
   path: '/lay-by',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -325,6 +334,11 @@ const AuthenticatedRecurringInvoicesRoute =
 const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRequestsRoute = AuthenticatedRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSaleHistoryRoute =
@@ -413,6 +427,11 @@ const AdminPersonalizeRoute = AdminPersonalizeRouteImport.update({
   path: '/personalize',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminStoresRoute = AdminStoresRouteImport.update({
   id: '/stores',
   path: '/stores',
@@ -493,6 +512,12 @@ const TalentSlugRoute = TalentSlugRouteImport.update({
   path: '/talent/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedConversationIdRoute =
+  AuthenticatedConversationIdRouteImport.update({
+    id: '/conversation/$id',
+    path: '/conversation/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSettingsAccountRoute =
   AuthenticatedSettingsAccountRouteImport.update({
     id: '/settings/account',
@@ -624,6 +649,7 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof AuthenticatedInventoryRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/lay-by': typeof AuthenticatedLayByRoute
+  '/messages': typeof AuthenticatedMessagesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/online-orders': typeof AuthenticatedOnlineOrdersRoute
@@ -633,6 +659,7 @@ export interface FileRoutesByFullPath {
   '/quotes': typeof AuthenticatedQuotesRoute
   '/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
   '/reports': typeof AuthenticatedReportsRoute
+  '/requests': typeof AuthenticatedRequestsRoute
   '/sale-history': typeof AuthenticatedSaleHistoryRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/services': typeof AuthenticatedServicesRoute
@@ -649,6 +676,7 @@ export interface FileRoutesByFullPath {
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/talent': typeof AdminTalentRoute
@@ -666,6 +694,7 @@ export interface FileRoutesByFullPath {
   '/store/$slug': typeof StoreSlugRouteWithChildren
   '/talent/$slug': typeof TalentSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/conversation/$id': typeof AuthenticatedConversationIdRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/audit-log': typeof AuthenticatedSettingsAuditLogRoute
   '/settings/billing': typeof AuthenticatedSettingsBillingRoute
@@ -718,6 +747,7 @@ export interface FileRoutesByTo {
   '/inventory': typeof AuthenticatedInventoryRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/lay-by': typeof AuthenticatedLayByRoute
+  '/messages': typeof AuthenticatedMessagesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/online-orders': typeof AuthenticatedOnlineOrdersRoute
@@ -727,6 +757,7 @@ export interface FileRoutesByTo {
   '/quotes': typeof AuthenticatedQuotesRoute
   '/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
   '/reports': typeof AuthenticatedReportsRoute
+  '/requests': typeof AuthenticatedRequestsRoute
   '/sale-history': typeof AuthenticatedSaleHistoryRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/services': typeof AuthenticatedServicesRoute
@@ -743,6 +774,7 @@ export interface FileRoutesByTo {
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/talent': typeof AdminTalentRoute
@@ -759,6 +791,7 @@ export interface FileRoutesByTo {
   '/market/carts': typeof MarketCartsRoute
   '/talent/$slug': typeof TalentSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/conversation/$id': typeof AuthenticatedConversationIdRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/audit-log': typeof AuthenticatedSettingsAuditLogRoute
   '/settings/billing': typeof AuthenticatedSettingsBillingRoute
@@ -814,6 +847,7 @@ export interface FileRoutesById {
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/lay-by': typeof AuthenticatedLayByRoute
+  '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/online-orders': typeof AuthenticatedOnlineOrdersRoute
@@ -823,6 +857,7 @@ export interface FileRoutesById {
   '/_authenticated/quotes': typeof AuthenticatedQuotesRoute
   '/_authenticated/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
+  '/_authenticated/requests': typeof AuthenticatedRequestsRoute
   '/_authenticated/sale-history': typeof AuthenticatedSaleHistoryRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
   '/_authenticated/services': typeof AuthenticatedServicesRoute
@@ -839,6 +874,7 @@ export interface FileRoutesById {
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/talent': typeof AdminTalentRoute
@@ -856,6 +892,7 @@ export interface FileRoutesById {
   '/store/$slug': typeof StoreSlugRouteWithChildren
   '/talent/$slug': typeof TalentSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/_authenticated/conversation/$id': typeof AuthenticatedConversationIdRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/audit-log': typeof AuthenticatedSettingsAuditLogRoute
   '/_authenticated/settings/billing': typeof AuthenticatedSettingsBillingRoute
@@ -911,6 +948,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/invoices'
     | '/lay-by'
+    | '/messages'
     | '/notifications'
     | '/onboarding'
     | '/online-orders'
@@ -920,6 +958,7 @@ export interface FileRouteTypes {
     | '/quotes'
     | '/recurring-invoices'
     | '/reports'
+    | '/requests'
     | '/sale-history'
     | '/sales'
     | '/services'
@@ -936,6 +975,7 @@ export interface FileRouteTypes {
     | '/admin/operations'
     | '/admin/orders'
     | '/admin/personalize'
+    | '/admin/reports'
     | '/admin/stores'
     | '/admin/system'
     | '/admin/talent'
@@ -953,6 +993,7 @@ export interface FileRouteTypes {
     | '/store/$slug'
     | '/talent/$slug'
     | '/admin/'
+    | '/conversation/$id'
     | '/settings/account'
     | '/settings/audit-log'
     | '/settings/billing'
@@ -1005,6 +1046,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/invoices'
     | '/lay-by'
+    | '/messages'
     | '/notifications'
     | '/onboarding'
     | '/online-orders'
@@ -1014,6 +1056,7 @@ export interface FileRouteTypes {
     | '/quotes'
     | '/recurring-invoices'
     | '/reports'
+    | '/requests'
     | '/sale-history'
     | '/sales'
     | '/services'
@@ -1030,6 +1073,7 @@ export interface FileRouteTypes {
     | '/admin/operations'
     | '/admin/orders'
     | '/admin/personalize'
+    | '/admin/reports'
     | '/admin/stores'
     | '/admin/system'
     | '/admin/talent'
@@ -1046,6 +1090,7 @@ export interface FileRouteTypes {
     | '/market/carts'
     | '/talent/$slug'
     | '/admin'
+    | '/conversation/$id'
     | '/settings/account'
     | '/settings/audit-log'
     | '/settings/billing'
@@ -1100,6 +1145,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inventory'
     | '/_authenticated/invoices'
     | '/_authenticated/lay-by'
+    | '/_authenticated/messages'
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
     | '/_authenticated/online-orders'
@@ -1109,6 +1155,7 @@ export interface FileRouteTypes {
     | '/_authenticated/quotes'
     | '/_authenticated/recurring-invoices'
     | '/_authenticated/reports'
+    | '/_authenticated/requests'
     | '/_authenticated/sale-history'
     | '/_authenticated/sales'
     | '/_authenticated/services'
@@ -1125,6 +1172,7 @@ export interface FileRouteTypes {
     | '/admin/operations'
     | '/admin/orders'
     | '/admin/personalize'
+    | '/admin/reports'
     | '/admin/stores'
     | '/admin/system'
     | '/admin/talent'
@@ -1142,6 +1190,7 @@ export interface FileRouteTypes {
     | '/store/$slug'
     | '/talent/$slug'
     | '/admin/'
+    | '/_authenticated/conversation/$id'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/audit-log'
     | '/_authenticated/settings/billing'
@@ -1445,6 +1494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLayByRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages': {
+      id: '/_authenticated/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof AuthenticatedMessagesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -1506,6 +1562,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/requests': {
+      id: '/_authenticated/requests'
+      path: '/requests'
+      fullPath: '/requests'
+      preLoaderRoute: typeof AuthenticatedRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/sale-history': {
@@ -1627,6 +1690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPersonalizeRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/stores': {
       id: '/admin/stores'
       path: '/stores'
@@ -1738,6 +1808,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/talent/$slug'
       preLoaderRoute: typeof TalentSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/conversation/$id': {
+      id: '/_authenticated/conversation/$id'
+      path: '/conversation/$id'
+      fullPath: '/conversation/$id'
+      preLoaderRoute: typeof AuthenticatedConversationIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/account': {
       id: '/_authenticated/settings/account'
@@ -1876,6 +1953,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLayByRoute: typeof AuthenticatedLayByRoute
+  AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOnlineOrdersRoute: typeof AuthenticatedOnlineOrdersRoute
@@ -1885,6 +1963,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedQuotesRoute: typeof AuthenticatedQuotesRoute
   AuthenticatedRecurringInvoicesRoute: typeof AuthenticatedRecurringInvoicesRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
+  AuthenticatedRequestsRoute: typeof AuthenticatedRequestsRoute
   AuthenticatedSaleHistoryRoute: typeof AuthenticatedSaleHistoryRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
   AuthenticatedServicesRoute: typeof AuthenticatedServicesRoute
@@ -1892,6 +1971,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStorefrontRoute: typeof AuthenticatedStorefrontRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRoute
   AuthenticatedTimeClockRoute: typeof AuthenticatedTimeClockRoute
+  AuthenticatedConversationIdRoute: typeof AuthenticatedConversationIdRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsAuditLogRoute: typeof AuthenticatedSettingsAuditLogRoute
   AuthenticatedSettingsBillingRoute: typeof AuthenticatedSettingsBillingRoute
@@ -1916,6 +1996,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLayByRoute: AuthenticatedLayByRoute,
+  AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedOnlineOrdersRoute: AuthenticatedOnlineOrdersRoute,
@@ -1925,6 +2006,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedQuotesRoute: AuthenticatedQuotesRoute,
   AuthenticatedRecurringInvoicesRoute: AuthenticatedRecurringInvoicesRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
+  AuthenticatedRequestsRoute: AuthenticatedRequestsRoute,
   AuthenticatedSaleHistoryRoute: AuthenticatedSaleHistoryRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
   AuthenticatedServicesRoute: AuthenticatedServicesRoute,
@@ -1932,6 +2014,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStorefrontRoute: AuthenticatedStorefrontRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRoute,
   AuthenticatedTimeClockRoute: AuthenticatedTimeClockRoute,
+  AuthenticatedConversationIdRoute: AuthenticatedConversationIdRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
   AuthenticatedSettingsAuditLogRoute: AuthenticatedSettingsAuditLogRoute,
   AuthenticatedSettingsBillingRoute: AuthenticatedSettingsBillingRoute,
@@ -1966,6 +2049,7 @@ interface AdminRouteRouteChildren {
   AdminOperationsRoute: typeof AdminOperationsRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminPersonalizeRoute: typeof AdminPersonalizeRoute
+  AdminReportsRoute: typeof AdminReportsRoute
   AdminStoresRoute: typeof AdminStoresRoute
   AdminSystemRoute: typeof AdminSystemRoute
   AdminTalentRoute: typeof AdminTalentRoute
@@ -1982,6 +2066,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminOperationsRoute: AdminOperationsRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminPersonalizeRoute: AdminPersonalizeRoute,
+  AdminReportsRoute: AdminReportsRoute,
   AdminStoresRoute: AdminStoresRoute,
   AdminSystemRoute: AdminSystemRoute,
   AdminTalentRoute: AdminTalentRoute,
