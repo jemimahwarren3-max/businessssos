@@ -421,7 +421,7 @@ export type ReviewInput = z.infer<typeof reviewInputSchema>;
 
 export const conversationSummarySchema = z.object({
   id: z.string().uuid(),
-  subject_kind: z.enum(["booking", "quote", "custom_order"]),
+  subject_kind: z.enum(["booking", "quote", "custom_order", "proposal"]),
   subject_label: z.string(),
   other_name: z.string(),
   last_message_at: z.string(),
@@ -435,7 +435,7 @@ export const conversationSchema = z.object({
   id: z.string().uuid(),
   my_side: z.enum(["business", "customer"]),
   business_id: z.string().uuid(),
-  subject_kind: z.enum(["booking", "quote", "custom_order"]),
+  subject_kind: z.enum(["booking", "quote", "custom_order", "proposal"]),
   subject_id: z.string().uuid(),
   subject_label: z.string(),
   customer_name: z.string(),
@@ -477,7 +477,7 @@ export const REPORT_REASON_LABEL: Record<(typeof REPORT_REASONS)[number], string
 };
 
 export const reportInputSchema = z.object({
-  targetKind: z.enum(["profile", "conversation"]),
+  targetKind: z.enum(["profile", "conversation", "project"]),
   targetId: z.string().uuid(),
   reason: z.enum(REPORT_REASONS),
   detail: z.string().trim().max(1000).default(""),
@@ -486,7 +486,7 @@ export type ReportInput = z.infer<typeof reportInputSchema>;
 
 export const adminReportSchema = z.object({
   id: z.string().uuid(),
-  target_kind: z.enum(["profile", "conversation"]),
+  target_kind: z.enum(["profile", "conversation", "project"]),
   target_id: z.string().uuid(),
   business_id: z.string().uuid().nullable(),
   business_name: z.string().nullable(),
@@ -512,11 +512,13 @@ export const adminReviewSchema = z.object({
 });
 export type AdminReview = z.infer<typeof adminReviewSchema>;
 
-export const SUBJECT_KIND_LABEL: Record<"booking" | "quote" | "custom_order", string> = {
-  booking: "Booking",
-  quote: "Quote request",
-  custom_order: "Custom order",
-};
+export const SUBJECT_KIND_LABEL: Record<"booking" | "quote" | "custom_order" | "proposal", string> =
+  {
+    booking: "Booking",
+    quote: "Quote request",
+    custom_order: "Custom order",
+    proposal: "Project proposal",
+  };
 
 // Phase 3: products and custom orders on talent profiles.
 
@@ -666,3 +668,191 @@ export const myShopOrdersSchema = z.array(
   }),
 );
 export type MyShopOrders = z.infer<typeof myShopOrdersSchema>;
+
+// Phase 4: freelance projects and proposals. Budgets are a guide; money is
+// agreed and paid directly between the two sides.
+
+export const PROJECT_CURRENCIES = ["USD", "ZiG", "ZAR", "BWP"] as const;
+export const PROJECT_STATUSES = ["open", "closed", "hired", "cancelled"] as const;
+export const PROJECT_STATUS_LABEL: Record<(typeof PROJECT_STATUSES)[number], string> = {
+  open: "Taking proposals",
+  closed: "Closed",
+  hired: "Someone was hired",
+  cancelled: "Cancelled",
+};
+export const PROPOSAL_STATUSES = [
+  "submitted",
+  "shortlisted",
+  "declined",
+  "hired",
+  "withdrawn",
+] as const;
+export const PROPOSAL_STATUS_LABEL: Record<(typeof PROPOSAL_STATUSES)[number], string> = {
+  submitted: "Sent",
+  shortlisted: "Shortlisted",
+  declined: "Not chosen",
+  hired: "Hired",
+  withdrawn: "Withdrawn",
+};
+export const PROJECT_PAGE_SIZE = 24;
+
+const money = z.coerce.number().nullable();
+
+export const publicProjectSchema = z.object({
+  id: z.string(),
+  organisation_name: z.string(),
+  title: z.string(),
+  description: z.string(),
+  category_slug: z.string().nullable(),
+  category_name: z.string().nullable(),
+  city: z.string(),
+  work_mode: z.enum(WORK_MODES),
+  budget_min: money,
+  budget_max: money,
+  currency: z.string(),
+  apply_by: z.string().nullable(),
+  starts_on: z.string().nullable(),
+  status: z.enum(PROJECT_STATUSES),
+  created_at: z.string(),
+  proposal_count: z.coerce.number(),
+});
+export type PublicProject = z.infer<typeof publicProjectSchema>;
+
+export const projectListSchema = z.object({
+  total: z.coerce.number(),
+  projects: z.array(publicProjectSchema),
+});
+export type ProjectList = z.infer<typeof projectListSchema>;
+
+export const projectDetailSchema = publicProjectSchema.extend({
+  accepting: z.boolean(),
+  is_owner: z.boolean(),
+  my_proposals: z.array(
+    z.object({
+      business_id: z.string(),
+      status: z.enum(PROPOSAL_STATUSES),
+      proposal_id: z.string(),
+    }),
+  ),
+});
+export type ProjectDetail = z.infer<typeof projectDetailSchema>;
+
+export const projectsSearchSchema = z.object({
+  q: z.string().trim().max(80).catch("").default(""),
+  category: z.string().trim().max(60).catch("").default(""),
+  mode: z
+    .enum(["", ...WORK_MODES])
+    .catch("")
+    .default(""),
+  page: z.coerce.number().int().min(1).max(100).catch(1).default(1),
+});
+export type ProjectsSearch = z.infer<typeof projectsSearchSchema>;
+
+const optionalMoney = z
+  .union([z.literal(""), z.null(), z.undefined(), z.coerce.number().positive().max(100000000)])
+  .transform((value) => (typeof value === "number" ? Math.round(value * 100) / 100 : null));
+const optionalDate = z
+  .union([z.literal(""), z.null(), z.undefined(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)])
+  .transform((value) => (value ? value : null));
+
+export const projectInputSchema = z
+  .object({
+    projectId: z.string().uuid().nullable().default(null),
+    organisationName: z.string().trim().max(120).default(""),
+    title: z.string().trim().min(5, "Give the project a short title.").max(120),
+    description: z.string().trim().min(30, "Describe the work in a few sentences.").max(4000),
+    categorySlug: z.string().trim().max(60).default(""),
+    city: z.string().trim().max(80).default(""),
+    workMode: z.enum(WORK_MODES),
+    budgetMin: optionalMoney,
+    budgetMax: optionalMoney,
+    currency: z.enum(PROJECT_CURRENCIES),
+    applyBy: optionalDate,
+    startsOn: optionalDate,
+    adultConfirmed: z.literal(true, {
+      errorMap: () => ({ message: "Confirm you are 18 or older to post a project." }),
+    }),
+  })
+  .refine(
+    (value) =>
+      value.budgetMin === null || value.budgetMax === null || value.budgetMax >= value.budgetMin,
+    { message: "The top of the budget must be at least the bottom.", path: ["budgetMax"] },
+  );
+export type ProjectInput = z.input<typeof projectInputSchema>;
+export type ProjectInputParsed = z.output<typeof projectInputSchema>;
+
+export const projectStatusInputSchema = z.object({
+  projectId: z.string().uuid(),
+  status: z.enum(["open", "closed", "cancelled"]),
+});
+
+export const proposalInputSchema = z.object({
+  projectId: z.string().uuid(),
+  businessId: z.string().uuid(),
+  message: z
+    .string()
+    .trim()
+    .min(30, "Write a few sentences about how you would do the work.")
+    .max(3000),
+  price: optionalMoney,
+  timeline: z.string().trim().max(200).default(""),
+});
+export type ProposalInput = z.input<typeof proposalInputSchema>;
+
+export const proposalResultSchema = z.object({
+  proposal_id: z.string(),
+  conversation_id: z.string(),
+});
+
+export const proposalDecisionSchema = z.object({
+  proposalId: z.string().uuid(),
+  status: z.enum(["shortlisted", "declined", "hired"]),
+});
+
+export const ownerProjectSchema = publicProjectSchema.extend({
+  hidden: z.boolean(),
+  proposals: z.array(
+    z.object({
+      id: z.string(),
+      status: z.enum(PROPOSAL_STATUSES),
+      message: z.string(),
+      price: money,
+      timeline: z.string(),
+      created_at: z.string(),
+      talent_name: z.string(),
+      talent_slug: z.string().nullable(),
+      conversation_id: z.string().nullable(),
+    }),
+  ),
+});
+export const myProjectsSchema = z.array(ownerProjectSchema);
+export type MyProjects = z.infer<typeof myProjectsSchema>;
+
+export const myProposalsSchema = z.array(
+  z.object({
+    id: z.string(),
+    status: z.enum(PROPOSAL_STATUSES),
+    price: money,
+    timeline: z.string(),
+    created_at: z.string(),
+    project_id: z.string(),
+    project_title: z.string(),
+    organisation_name: z.string(),
+    currency: z.string(),
+    project_status: z.enum(PROJECT_STATUSES),
+    conversation_id: z.string().nullable(),
+  }),
+);
+export type MyProposals = z.infer<typeof myProposalsSchema>;
+
+export function formatBudget(min: number | null, max: number | null, currency: string): string {
+  const fmt = (value: number) => formatMoney(value, currency);
+  if (min !== null && max !== null) return min === max ? fmt(min) : `${fmt(min)} to ${fmt(max)}`;
+  if (min !== null) return `From ${fmt(min)}`;
+  if (max !== null) return `Up to ${fmt(max)}`;
+  return "Budget open to proposals";
+}
+
+export function projectsSearch(patch: Partial<ProjectsSearch> = {}): ProjectsSearch {
+  return { ...projectsSearchSchema.parse({}), ...patch };
+}

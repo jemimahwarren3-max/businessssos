@@ -32,14 +32,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const searchSchema = z.object({
   mode: z.enum(["signin", "signup", "reset"]).default("signin").catch("signin"),
   reason: z.enum(["oauth"]).optional().catch(undefined),
-  // Only ever used to bounce back to an invite link, a talent profile, or the
-  // customer's own requests and messages after auth. Deliberately narrow (not a
+  // Only ever used to bounce back to an invite link, a talent profile, a
+  // project, or the customer's own requests, projects and messages after auth. Deliberately narrow (not a
   // general-purpose redirect target) to rule out open-redirect abuse via a
   // crafted /auth?redirect= link.
   redirect: z
     .string()
     .regex(
-      /^\/(invite\/[a-zA-Z0-9]+|talent\/[a-z0-9-]{1,60}|discover|requests|conversation\/[0-9a-f-]{36})$/,
+      /^\/(invite\/[a-zA-Z0-9]+|talent\/[a-z0-9-]{1,60}|discover|requests|conversation\/[0-9a-f-]{36}|projects|projects\/[0-9a-f-]{36}|my-projects)$/,
     )
     .optional()
     .catch(undefined),

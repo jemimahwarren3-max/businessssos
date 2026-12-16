@@ -14,6 +14,7 @@ import {
   getAdminContentReportsFn,
   getAdminTalentReviewsFn,
   resolveContentReportFn,
+  setProjectHiddenFn,
   setTalentReviewStatusFn,
 } from "@/lib/talent/talent-admin.functions";
 
@@ -65,6 +66,7 @@ function AdminReportsPage() {
   const fetchReviews = useServerFn(getAdminTalentReviewsFn);
   const resolve = useServerFn(resolveContentReportFn);
   const setReview = useServerFn(setTalentReviewStatusFn);
+  const setProjectHidden = useServerFn(setProjectHiddenFn);
   const [status, setStatus] = useState<ReportStatus>("open");
 
   const reports = useQuery({
@@ -81,6 +83,19 @@ function AdminReportsPage() {
       void queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
     },
     onError: (error) => toast.error(readableError(error as Error, "Report not updated.")),
+  });
+  const hideProjectMutation = useMutation({
+    mutationFn: async (input: { reportId: string; projectId: string; note: string }) => {
+      await setProjectHidden({
+        data: { projectId: input.projectId, hidden: true, note: input.note },
+      });
+      await resolve({ data: { reportId: input.reportId, status: "resolved", note: input.note } });
+    },
+    onSuccess: () => {
+      toast.success("Project hidden and report marked acted on.");
+      void queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+    },
+    onError: (error) => toast.error(readableError(error as Error, "Project not hidden.")),
   });
   const reviewMutation = useMutation({
     mutationFn: (input: { reviewId: string; status: "published" | "hidden"; note: string }) =>
@@ -109,8 +124,8 @@ function AdminReportsPage() {
           ))}
         </div>
         <p className="text-sm text-muted-foreground">
-          Message contents stay private. Look at the profile, and remove badges or hide reviews when
-          a report is upheld.
+          Message contents stay private. Look at the profile or project, and remove badges, hide
+          reviews or hide the project when a report is upheld.
         </p>
         {reports.isLoading ? <Skeleton className="h-40" /> : null}
         {reports.error ? (
@@ -126,13 +141,27 @@ function AdminReportsPage() {
             <li key={report.id} className="rounded-xl border border-border p-4 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline">
-                  {report.target_kind === "profile" ? "Profile" : "Conversation"}
+                  {report.target_kind === "profile"
+                    ? "Profile"
+                    : report.target_kind === "project"
+                      ? "Project"
+                      : "Conversation"}
                 </Badge>
                 <span className="font-medium">{REPORT_REASON_LABEL[report.reason]}</span>
                 <span className="text-muted-foreground">
                   {report.business_name ?? "Unknown"} · {friendlyDate(report.created_at)}
                 </span>
-                {report.talent_slug ? (
+                {report.target_kind === "project" ? (
+                  <Link
+                    to="/projects/$id"
+                    params={{ id: report.target_id }}
+                    className="underline"
+                    target="_blank"
+                  >
+                    View project
+                  </Link>
+                ) : null}
+                {report.target_kind !== "project" && report.talent_slug ? (
                   <Link
                     to="/talent/$slug"
                     params={{ slug: report.talent_slug }}
@@ -148,21 +177,30 @@ function AdminReportsPage() {
                 <p className="mt-2 text-muted-foreground">Note: {report.admin_note}</p>
               ) : null}
               <NoteAction
-                pending={resolveMutation.isPending}
+                pending={resolveMutation.isPending || hideProjectMutation.isPending}
                 actions={
                   report.status === "open"
                     ? [
+                        ...(report.target_kind === "project"
+                          ? [{ label: "Hide project", value: "hide_project" }]
+                          : []),
                         { label: "Mark acted on", value: "resolved" },
                         { label: "Dismiss", value: "dismissed" },
                       ]
                     : [{ label: "Reopen", value: "open" }]
                 }
                 onSubmit={(value, note) =>
-                  resolveMutation.mutate({
-                    reportId: report.id,
-                    status: value as ReportStatus,
-                    note,
-                  })
+                  value === "hide_project"
+                    ? hideProjectMutation.mutate({
+                        reportId: report.id,
+                        projectId: report.target_id,
+                        note,
+                      })
+                    : resolveMutation.mutate({
+                        reportId: report.id,
+                        status: value as ReportStatus,
+                        note,
+                      })
                 }
               />
             </li>
