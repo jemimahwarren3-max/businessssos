@@ -46,7 +46,8 @@ function AuthenticatedGate() {
     if (sessionQuery.isLoading || sessionQuery.isFetching) return;
     if (!sessionQuery.data) {
       const path = window.location.pathname;
-      const comeBack = /^\/(requests|my-projects|conversation\/[0-9a-f-]{36})$/.test(path);
+      const comeBack =
+        /^\/(requests|my-projects|my-organisation|conversation\/[0-9a-f-]{36})$/.test(path);
       navigateAfterAuth(
         comeBack ? `/auth?mode=signin&redirect=${encodeURIComponent(path)}` : "/auth?mode=signin",
       );

@@ -21,6 +21,7 @@ import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketRouteImport } from './routes/market'
+import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProjectsRouteImport } from './routes/projects'
@@ -31,6 +32,7 @@ import { Route as StaffLoginRouteImport } from './routes/staff-login'
 import { Route as StoresRouteImport } from './routes/stores'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedApplicationsRouteImport } from './routes/_authenticated/applications'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedBookingsRouteImport } from './routes/_authenticated/bookings'
 import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
@@ -47,6 +49,7 @@ import { Route as AuthenticatedInventoryRouteImport } from './routes/_authentica
 import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticated/invoices'
 import { Route as AuthenticatedLayByRouteImport } from './routes/_authenticated/lay-by'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
+import { Route as AuthenticatedMyOrganisationRouteImport } from './routes/_authenticated/my-organisation'
 import { Route as AuthenticatedMyProjectsRouteImport } from './routes/_authenticated/my-projects'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -75,6 +78,7 @@ import { Route as AdminHealthRouteImport } from './routes/admin/health'
 import { Route as AdminIntegrationsRouteImport } from './routes/admin/integrations'
 import { Route as AdminOperationsRouteImport } from './routes/admin/operations'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
+import { Route as AdminOrganisationsRouteImport } from './routes/admin/organisations'
 import { Route as AdminPersonalizeRouteImport } from './routes/admin/personalize'
 import { Route as AdminReportsRouteImport } from './routes/admin/reports'
 import { Route as AdminStoresRouteImport } from './routes/admin/stores'
@@ -91,6 +95,8 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalRefundsRouteImport } from './routes/legal.refunds'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as MarketCartsRouteImport } from './routes/market.carts'
+import { Route as OpportunitiesIdRouteImport } from './routes/opportunities_.$id'
+import { Route as OrgSlugRouteImport } from './routes/org.$slug'
 import { Route as ProjectsIdRouteImport } from './routes/projects_.$id'
 import { Route as StoreSlugRouteImport } from './routes/store.$slug'
 import { Route as TalentSlugRouteImport } from './routes/talent.$slug'
@@ -172,6 +178,11 @@ const MarketRoute = MarketRouteImport.update({
   path: '/market',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OpportunitiesRoute = OpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -222,6 +233,12 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedApplicationsRoute =
+  AuthenticatedApplicationsRouteImport.update({
+    id: '/applications',
+    path: '/applications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
@@ -303,6 +320,12 @@ const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMyOrganisationRoute =
+  AuthenticatedMyOrganisationRouteImport.update({
+    id: '/my-organisation',
+    path: '/my-organisation',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMyProjectsRoute = AuthenticatedMyProjectsRouteImport.update({
   id: '/my-projects',
   path: '/my-projects',
@@ -448,6 +471,11 @@ const AdminOrdersRoute = AdminOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminOrganisationsRoute = AdminOrganisationsRouteImport.update({
+  id: '/organisations',
+  path: '/organisations',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminPersonalizeRoute = AdminPersonalizeRouteImport.update({
   id: '/personalize',
   path: '/personalize',
@@ -527,6 +555,16 @@ const MarketCartsRoute = MarketCartsRouteImport.update({
   id: '/carts',
   path: '/carts',
   getParentRoute: () => MarketRoute,
+} as any)
+const OpportunitiesIdRoute = OpportunitiesIdRouteImport.update({
+  id: '/opportunities_/$id',
+  path: '/opportunities/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrgSlugRoute = OrgSlugRouteImport.update({
+  id: '/org/$slug',
+  path: '/org/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
   id: '/projects_/$id',
@@ -657,6 +695,7 @@ export interface FileRoutesByFullPath {
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
   '/market': typeof MarketRouteWithChildren
+  '/opportunities': typeof OpportunitiesRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -667,6 +706,7 @@ export interface FileRoutesByFullPath {
   '/stores': typeof StoresRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
+  '/applications': typeof AuthenticatedApplicationsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bookings': typeof AuthenticatedBookingsRoute
   '/branches': typeof AuthenticatedBranchesRoute
@@ -683,6 +723,7 @@ export interface FileRoutesByFullPath {
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/lay-by': typeof AuthenticatedLayByRoute
   '/messages': typeof AuthenticatedMessagesRoute
+  '/my-organisation': typeof AuthenticatedMyOrganisationRoute
   '/my-projects': typeof AuthenticatedMyProjectsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -710,6 +751,7 @@ export interface FileRoutesByFullPath {
   '/admin/integrations': typeof AdminIntegrationsRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/organisations': typeof AdminOrganisationsRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRoute
@@ -726,6 +768,8 @@ export interface FileRoutesByFullPath {
   '/legal/refunds': typeof LegalRefundsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
+  '/opportunities/$id': typeof OpportunitiesIdRoute
+  '/org/$slug': typeof OrgSlugRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/store/$slug': typeof StoreSlugRouteWithChildren
   '/talent/$slug': typeof TalentSlugRoute
@@ -760,6 +804,7 @@ export interface FileRoutesByTo {
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
   '/market': typeof MarketRouteWithChildren
+  '/opportunities': typeof OpportunitiesRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -770,6 +815,7 @@ export interface FileRoutesByTo {
   '/stores': typeof StoresRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
+  '/applications': typeof AuthenticatedApplicationsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bookings': typeof AuthenticatedBookingsRoute
   '/branches': typeof AuthenticatedBranchesRoute
@@ -786,6 +832,7 @@ export interface FileRoutesByTo {
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/lay-by': typeof AuthenticatedLayByRoute
   '/messages': typeof AuthenticatedMessagesRoute
+  '/my-organisation': typeof AuthenticatedMyOrganisationRoute
   '/my-projects': typeof AuthenticatedMyProjectsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -813,6 +860,7 @@ export interface FileRoutesByTo {
   '/admin/integrations': typeof AdminIntegrationsRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/organisations': typeof AdminOrganisationsRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRoute
@@ -829,6 +877,8 @@ export interface FileRoutesByTo {
   '/legal/refunds': typeof LegalRefundsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
+  '/opportunities/$id': typeof OpportunitiesIdRoute
+  '/org/$slug': typeof OrgSlugRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/talent/$slug': typeof TalentSlugRoute
   '/admin': typeof AdminIndexRoute
@@ -865,6 +915,7 @@ export interface FileRoutesById {
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
   '/market': typeof MarketRouteWithChildren
+  '/opportunities': typeof OpportunitiesRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -875,6 +926,7 @@ export interface FileRoutesById {
   '/stores': typeof StoresRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/applications': typeof AuthenticatedApplicationsRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/bookings': typeof AuthenticatedBookingsRoute
   '/_authenticated/branches': typeof AuthenticatedBranchesRoute
@@ -891,6 +943,7 @@ export interface FileRoutesById {
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/lay-by': typeof AuthenticatedLayByRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
+  '/_authenticated/my-organisation': typeof AuthenticatedMyOrganisationRoute
   '/_authenticated/my-projects': typeof AuthenticatedMyProjectsRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -918,6 +971,7 @@ export interface FileRoutesById {
   '/admin/integrations': typeof AdminIntegrationsRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/organisations': typeof AdminOrganisationsRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRoute
@@ -934,6 +988,8 @@ export interface FileRoutesById {
   '/legal/refunds': typeof LegalRefundsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
+  '/opportunities_/$id': typeof OpportunitiesIdRoute
+  '/org/$slug': typeof OrgSlugRoute
   '/projects_/$id': typeof ProjectsIdRoute
   '/store/$slug': typeof StoreSlugRouteWithChildren
   '/talent/$slug': typeof TalentSlugRoute
@@ -971,6 +1027,7 @@ export interface FileRouteTypes {
     | '/health'
     | '/login'
     | '/market'
+    | '/opportunities'
     | '/pricing'
     | '/privacy'
     | '/projects'
@@ -981,6 +1038,7 @@ export interface FileRouteTypes {
     | '/stores'
     | '/templates'
     | '/terms'
+    | '/applications'
     | '/assistant'
     | '/bookings'
     | '/branches'
@@ -997,6 +1055,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/lay-by'
     | '/messages'
+    | '/my-organisation'
     | '/my-projects'
     | '/notifications'
     | '/onboarding'
@@ -1024,6 +1083,7 @@ export interface FileRouteTypes {
     | '/admin/integrations'
     | '/admin/operations'
     | '/admin/orders'
+    | '/admin/organisations'
     | '/admin/personalize'
     | '/admin/reports'
     | '/admin/stores'
@@ -1040,6 +1100,8 @@ export interface FileRouteTypes {
     | '/legal/refunds'
     | '/legal/terms'
     | '/market/carts'
+    | '/opportunities/$id'
+    | '/org/$slug'
     | '/projects/$id'
     | '/store/$slug'
     | '/talent/$slug'
@@ -1074,6 +1136,7 @@ export interface FileRouteTypes {
     | '/health'
     | '/login'
     | '/market'
+    | '/opportunities'
     | '/pricing'
     | '/privacy'
     | '/projects'
@@ -1084,6 +1147,7 @@ export interface FileRouteTypes {
     | '/stores'
     | '/templates'
     | '/terms'
+    | '/applications'
     | '/assistant'
     | '/bookings'
     | '/branches'
@@ -1100,6 +1164,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/lay-by'
     | '/messages'
+    | '/my-organisation'
     | '/my-projects'
     | '/notifications'
     | '/onboarding'
@@ -1127,6 +1192,7 @@ export interface FileRouteTypes {
     | '/admin/integrations'
     | '/admin/operations'
     | '/admin/orders'
+    | '/admin/organisations'
     | '/admin/personalize'
     | '/admin/reports'
     | '/admin/stores'
@@ -1143,6 +1209,8 @@ export interface FileRouteTypes {
     | '/legal/refunds'
     | '/legal/terms'
     | '/market/carts'
+    | '/opportunities/$id'
+    | '/org/$slug'
     | '/projects/$id'
     | '/talent/$slug'
     | '/admin'
@@ -1178,6 +1246,7 @@ export interface FileRouteTypes {
     | '/health'
     | '/login'
     | '/market'
+    | '/opportunities'
     | '/pricing'
     | '/privacy'
     | '/projects'
@@ -1188,6 +1257,7 @@ export interface FileRouteTypes {
     | '/stores'
     | '/templates'
     | '/terms'
+    | '/_authenticated/applications'
     | '/_authenticated/assistant'
     | '/_authenticated/bookings'
     | '/_authenticated/branches'
@@ -1204,6 +1274,7 @@ export interface FileRouteTypes {
     | '/_authenticated/invoices'
     | '/_authenticated/lay-by'
     | '/_authenticated/messages'
+    | '/_authenticated/my-organisation'
     | '/_authenticated/my-projects'
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
@@ -1231,6 +1302,7 @@ export interface FileRouteTypes {
     | '/admin/integrations'
     | '/admin/operations'
     | '/admin/orders'
+    | '/admin/organisations'
     | '/admin/personalize'
     | '/admin/reports'
     | '/admin/stores'
@@ -1247,6 +1319,8 @@ export interface FileRouteTypes {
     | '/legal/refunds'
     | '/legal/terms'
     | '/market/carts'
+    | '/opportunities_/$id'
+    | '/org/$slug'
     | '/projects_/$id'
     | '/store/$slug'
     | '/talent/$slug'
@@ -1284,6 +1358,7 @@ export interface RootRouteChildren {
   HealthRoute: typeof HealthRoute
   LoginRoute: typeof LoginRoute
   MarketRoute: typeof MarketRouteWithChildren
+  OpportunitiesRoute: typeof OpportunitiesRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ProjectsRoute: typeof ProjectsRoute
@@ -1304,6 +1379,8 @@ export interface RootRouteChildren {
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalRefundsRoute: typeof LegalRefundsRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  OpportunitiesIdRoute: typeof OpportunitiesIdRoute
+  OrgSlugRoute: typeof OrgSlugRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
   StoreSlugRoute: typeof StoreSlugRouteWithChildren
   TalentSlugRoute: typeof TalentSlugRoute
@@ -1396,6 +1473,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/opportunities': {
+      id: '/opportunities'
+      path: '/opportunities'
+      fullPath: '/opportunities'
+      preLoaderRoute: typeof OpportunitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -1465,6 +1549,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/applications': {
+      id: '/_authenticated/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof AuthenticatedApplicationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/assistant': {
       id: '/_authenticated/assistant'
@@ -1576,6 +1667,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof AuthenticatedMessagesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/my-organisation': {
+      id: '/_authenticated/my-organisation'
+      path: '/my-organisation'
+      fullPath: '/my-organisation'
+      preLoaderRoute: typeof AuthenticatedMyOrganisationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/my-projects': {
@@ -1774,6 +1872,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrdersRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/organisations': {
+      id: '/admin/organisations'
+      path: '/organisations'
+      fullPath: '/admin/organisations'
+      preLoaderRoute: typeof AdminOrganisationsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/personalize': {
       id: '/admin/personalize'
       path: '/personalize'
@@ -1885,6 +1990,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/market/carts'
       preLoaderRoute: typeof MarketCartsRouteImport
       parentRoute: typeof MarketRoute
+    }
+    '/opportunities_/$id': {
+      id: '/opportunities_/$id'
+      path: '/opportunities/$id'
+      fullPath: '/opportunities/$id'
+      preLoaderRoute: typeof OpportunitiesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/org/$slug': {
+      id: '/org/$slug'
+      path: '/org/$slug'
+      fullPath: '/org/$slug'
+      preLoaderRoute: typeof OrgSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/projects_/$id': {
       id: '/projects_/$id'
@@ -2037,6 +2156,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedApplicationsRoute: typeof AuthenticatedApplicationsRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedBookingsRoute: typeof AuthenticatedBookingsRoute
   AuthenticatedBranchesRoute: typeof AuthenticatedBranchesRoute
@@ -2053,6 +2173,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLayByRoute: typeof AuthenticatedLayByRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
+  AuthenticatedMyOrganisationRoute: typeof AuthenticatedMyOrganisationRoute
   AuthenticatedMyProjectsRoute: typeof AuthenticatedMyProjectsRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -2083,6 +2204,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedApplicationsRoute: AuthenticatedApplicationsRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedBookingsRoute: AuthenticatedBookingsRoute,
   AuthenticatedBranchesRoute: AuthenticatedBranchesRoute,
@@ -2099,6 +2221,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLayByRoute: AuthenticatedLayByRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
+  AuthenticatedMyOrganisationRoute: AuthenticatedMyOrganisationRoute,
   AuthenticatedMyProjectsRoute: AuthenticatedMyProjectsRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
@@ -2152,6 +2275,7 @@ interface AdminRouteRouteChildren {
   AdminIntegrationsRoute: typeof AdminIntegrationsRoute
   AdminOperationsRoute: typeof AdminOperationsRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
+  AdminOrganisationsRoute: typeof AdminOrganisationsRoute
   AdminPersonalizeRoute: typeof AdminPersonalizeRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminStoresRoute: typeof AdminStoresRoute
@@ -2169,6 +2293,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminIntegrationsRoute: AdminIntegrationsRoute,
   AdminOperationsRoute: AdminOperationsRoute,
   AdminOrdersRoute: AdminOrdersRoute,
+  AdminOrganisationsRoute: AdminOrganisationsRoute,
   AdminPersonalizeRoute: AdminPersonalizeRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminStoresRoute: AdminStoresRoute,
@@ -2231,6 +2356,7 @@ const rootRouteChildren: RootRouteChildren = {
   HealthRoute: HealthRoute,
   LoginRoute: LoginRoute,
   MarketRoute: MarketRouteWithChildren,
+  OpportunitiesRoute: OpportunitiesRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ProjectsRoute: ProjectsRoute,
@@ -2251,6 +2377,8 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalRefundsRoute: LegalRefundsRoute,
   LegalTermsRoute: LegalTermsRoute,
+  OpportunitiesIdRoute: OpportunitiesIdRoute,
+  OrgSlugRoute: OrgSlugRoute,
   ProjectsIdRoute: ProjectsIdRoute,
   StoreSlugRoute: StoreSlugRouteWithChildren,
   TalentSlugRoute: TalentSlugRoute,

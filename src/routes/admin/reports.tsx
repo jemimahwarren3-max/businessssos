@@ -4,16 +4,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { NoteAction } from "@/components/admin/note-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
 import { friendlyDate, readableError } from "@/lib/format";
 import { REPORT_REASON_LABEL } from "@/lib/talent/talent.contract";
 import {
   getAdminContentReportsFn,
   getAdminTalentReviewsFn,
   resolveContentReportFn,
+  setOpportunityHiddenFn,
   setProjectHiddenFn,
   setTalentReviewStatusFn,
 } from "@/lib/talent/talent-admin.functions";
@@ -24,41 +25,16 @@ export const Route = createFileRoute("/admin/reports")({
 
 type ReportStatus = "open" | "resolved" | "dismissed";
 
-function NoteAction({
-  actions,
-  onSubmit,
-  pending,
-}: {
-  actions: { label: string; value: string }[];
-  onSubmit: (value: string, note: string) => void;
-  pending: boolean;
-}) {
-  const [note, setNote] = useState("");
-  return (
-    <div className="mt-2 space-y-2">
-      <Textarea
-        value={note}
-        maxLength={500}
-        rows={2}
-        placeholder="What you checked and decided (goes into the audit log)"
-        onChange={(e) => setNote(e.target.value)}
-      />
-      <div className="flex flex-wrap gap-2">
-        {actions.map((action) => (
-          <Button
-            key={action.value}
-            size="sm"
-            variant="outline"
-            disabled={note.trim().length < 4 || pending}
-            onClick={() => onSubmit(action.value, note)}
-          >
-            {action.label}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
+const TARGET_LABEL: Record<
+  "profile" | "conversation" | "project" | "organisation" | "opportunity",
+  string
+> = {
+  profile: "Profile",
+  conversation: "Conversation",
+  project: "Project",
+  organisation: "Organisation",
+  opportunity: "Opportunity",
+};
 
 function AdminReportsPage() {
   const queryClient = useQueryClient();
@@ -67,6 +43,7 @@ function AdminReportsPage() {
   const resolve = useServerFn(resolveContentReportFn);
   const setReview = useServerFn(setTalentReviewStatusFn);
   const setProjectHidden = useServerFn(setProjectHiddenFn);
+  const setOpportunityHidden = useServerFn(setOpportunityHiddenFn);
   const [status, setStatus] = useState<ReportStatus>("open");
 
   const reports = useQuery({
@@ -97,6 +74,19 @@ function AdminReportsPage() {
     },
     onError: (error) => toast.error(readableError(error as Error, "Project not hidden.")),
   });
+  const hideOpportunityMutation = useMutation({
+    mutationFn: async (input: { reportId: string; opportunityId: string; note: string }) => {
+      await setOpportunityHidden({
+        data: { opportunityId: input.opportunityId, hidden: true, note: input.note },
+      });
+      await resolve({ data: { reportId: input.reportId, status: "resolved", note: input.note } });
+    },
+    onSuccess: () => {
+      toast.success("Opportunity hidden and report marked acted on.");
+      void queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+    },
+    onError: (error) => toast.error(readableError(error as Error, "Opportunity not hidden.")),
+  });
   const reviewMutation = useMutation({
     mutationFn: (input: { reviewId: string; status: "published" | "hidden"; note: string }) =>
       setReview({ data: input }),
@@ -124,8 +114,9 @@ function AdminReportsPage() {
           ))}
         </div>
         <p className="text-sm text-muted-foreground">
-          Message contents stay private. Look at the profile or project, and remove badges, hide
-          reviews or hide the project when a report is upheld.
+          Message contents stay private. Look at what was reported, then remove badges, hide
+          reviews, hide the project or opportunity, or remove an organisation's check when a report
+          is upheld.
         </p>
         {reports.isLoading ? <Skeleton className="h-40" /> : null}
         {reports.error ? (
@@ -140,13 +131,7 @@ function AdminReportsPage() {
           {(reports.data ?? []).map((report) => (
             <li key={report.id} className="rounded-xl border border-border p-4 text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline">
-                  {report.target_kind === "profile"
-                    ? "Profile"
-                    : report.target_kind === "project"
-                      ? "Project"
-                      : "Conversation"}
-                </Badge>
+                <Badge variant="outline">{TARGET_LABEL[report.target_kind]}</Badge>
                 <span className="font-medium">{REPORT_REASON_LABEL[report.reason]}</span>
                 <span className="text-muted-foreground">
                   {report.business_name ?? "Unknown"} · {friendlyDate(report.created_at)}
@@ -161,7 +146,23 @@ function AdminReportsPage() {
                     View project
                   </Link>
                 ) : null}
-                {report.target_kind !== "project" && report.talent_slug ? (
+                {report.target_kind === "opportunity" ? (
+                  <Link
+                    to="/opportunities/$id"
+                    params={{ id: report.target_id }}
+                    className="underline"
+                    target="_blank"
+                  >
+                    View opportunity
+                  </Link>
+                ) : null}
+                {report.target_kind === "organisation" ? (
+                  <Link to="/admin/organisations" className="underline">
+                    Check organisations
+                  </Link>
+                ) : null}
+                {(report.target_kind === "profile" || report.target_kind === "conversation") &&
+                report.talent_slug ? (
                   <Link
                     to="/talent/$slug"
                     params={{ slug: report.talent_slug }}
@@ -177,12 +178,19 @@ function AdminReportsPage() {
                 <p className="mt-2 text-muted-foreground">Note: {report.admin_note}</p>
               ) : null}
               <NoteAction
-                pending={resolveMutation.isPending || hideProjectMutation.isPending}
+                pending={
+                  resolveMutation.isPending ||
+                  hideProjectMutation.isPending ||
+                  hideOpportunityMutation.isPending
+                }
                 actions={
                   report.status === "open"
                     ? [
                         ...(report.target_kind === "project"
                           ? [{ label: "Hide project", value: "hide_project" }]
+                          : []),
+                        ...(report.target_kind === "opportunity"
+                          ? [{ label: "Hide opportunity", value: "hide_opportunity" }]
                           : []),
                         { label: "Mark acted on", value: "resolved" },
                         { label: "Dismiss", value: "dismissed" },
@@ -196,11 +204,17 @@ function AdminReportsPage() {
                         projectId: report.target_id,
                         note,
                       })
-                    : resolveMutation.mutate({
-                        reportId: report.id,
-                        status: value as ReportStatus,
-                        note,
-                      })
+                    : value === "hide_opportunity"
+                      ? hideOpportunityMutation.mutate({
+                          reportId: report.id,
+                          opportunityId: report.target_id,
+                          note,
+                        })
+                      : resolveMutation.mutate({
+                          reportId: report.id,
+                          status: value as ReportStatus,
+                          note,
+                        })
                 }
               />
             </li>

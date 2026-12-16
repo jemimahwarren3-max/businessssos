@@ -421,7 +421,7 @@ export type ReviewInput = z.infer<typeof reviewInputSchema>;
 
 export const conversationSummarySchema = z.object({
   id: z.string().uuid(),
-  subject_kind: z.enum(["booking", "quote", "custom_order", "proposal"]),
+  subject_kind: z.enum(["booking", "quote", "custom_order", "proposal", "application"]),
   subject_label: z.string(),
   other_name: z.string(),
   last_message_at: z.string(),
@@ -435,7 +435,7 @@ export const conversationSchema = z.object({
   id: z.string().uuid(),
   my_side: z.enum(["business", "customer"]),
   business_id: z.string().uuid(),
-  subject_kind: z.enum(["booking", "quote", "custom_order", "proposal"]),
+  subject_kind: z.enum(["booking", "quote", "custom_order", "proposal", "application"]),
   subject_id: z.string().uuid(),
   subject_label: z.string(),
   customer_name: z.string(),
@@ -477,7 +477,7 @@ export const REPORT_REASON_LABEL: Record<(typeof REPORT_REASONS)[number], string
 };
 
 export const reportInputSchema = z.object({
-  targetKind: z.enum(["profile", "conversation", "project"]),
+  targetKind: z.enum(["profile", "conversation", "project", "organisation", "opportunity"]),
   targetId: z.string().uuid(),
   reason: z.enum(REPORT_REASONS),
   detail: z.string().trim().max(1000).default(""),
@@ -486,7 +486,7 @@ export type ReportInput = z.infer<typeof reportInputSchema>;
 
 export const adminReportSchema = z.object({
   id: z.string().uuid(),
-  target_kind: z.enum(["profile", "conversation", "project"]),
+  target_kind: z.enum(["profile", "conversation", "project", "organisation", "opportunity"]),
   target_id: z.string().uuid(),
   business_id: z.string().uuid().nullable(),
   business_name: z.string().nullable(),
@@ -512,13 +512,16 @@ export const adminReviewSchema = z.object({
 });
 export type AdminReview = z.infer<typeof adminReviewSchema>;
 
-export const SUBJECT_KIND_LABEL: Record<"booking" | "quote" | "custom_order" | "proposal", string> =
-  {
-    booking: "Booking",
-    quote: "Quote request",
-    custom_order: "Custom order",
-    proposal: "Project proposal",
-  };
+export const SUBJECT_KIND_LABEL: Record<
+  "booking" | "quote" | "custom_order" | "proposal" | "application",
+  string
+> = {
+  booking: "Booking",
+  quote: "Quote request",
+  custom_order: "Custom order",
+  proposal: "Project proposal",
+  application: "Opportunity application",
+};
 
 // Phase 3: products and custom orders on talent profiles.
 

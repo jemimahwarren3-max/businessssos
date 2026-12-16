@@ -26,6 +26,10 @@ import {
   type AdminTalentRow,
   type AdminVerificationInput,
 } from "@/lib/talent/talent.contract";
+import {
+  adminOrganisationsSchema,
+  type AdminOrganisation,
+} from "@/lib/talent/opportunities.contract";
 import type { SupabaseTokens } from "@/lib/auth/session.server";
 
 // Thrown when the caller is the platform admin's user ID but hasn't
@@ -790,6 +794,62 @@ export async function setProjectHiddenAdmin(
     input.hidden ? "talent.project.hide" : "talent.project.show",
     input.note,
     { project_id: input.projectId },
+  );
+  return { ok: true as const };
+}
+
+export async function listOrganisationsAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  onlyUnverified: boolean,
+): Promise<AdminOrganisation[]> {
+  await requireAdmin(userId, tokens);
+  const { data, error } = await untypedRpc("admin_list_organisations", {
+    _only_unverified: onlyUnverified,
+  });
+  if (error) dbFail("list organisations", error);
+  return adminOrganisationsSchema.parse(data ?? []);
+}
+
+export async function setOrganisationVerifiedAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  input: { organisationId: string; verified: boolean; note: string },
+) {
+  await requireAdmin(userId, tokens);
+  const { error } = await untypedRpc("admin_set_organisation_verified", {
+    _organisation_id: input.organisationId,
+    _verified: input.verified,
+    _note: input.note,
+    _actor_user_id: userId,
+  });
+  if (error) dbFail("set organisation verified", error);
+  await logPlatformAudit(
+    userId,
+    input.verified ? "talent.organisation.verify" : "talent.organisation.unverify",
+    input.note,
+    { organisation_id: input.organisationId },
+  );
+  return { ok: true as const };
+}
+
+export async function setOpportunityHiddenAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  input: { opportunityId: string; hidden: boolean; note: string },
+) {
+  await requireAdmin(userId, tokens);
+  const { error } = await untypedRpc("admin_set_opportunity_hidden", {
+    _opportunity_id: input.opportunityId,
+    _hidden: input.hidden,
+    _reason: input.note,
+  });
+  if (error) dbFail("set opportunity hidden", error);
+  await logPlatformAudit(
+    userId,
+    input.hidden ? "talent.opportunity.hide" : "talent.opportunity.show",
+    input.note,
+    { opportunity_id: input.opportunityId },
   );
   return { ok: true as const };
 }
