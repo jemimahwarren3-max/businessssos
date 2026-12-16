@@ -478,11 +478,13 @@ export function ReportButton({
   targetId,
   label,
   redirectSlug,
+  redirectPath,
 }: {
-  targetKind: "profile" | "conversation";
+  targetKind: "profile" | "conversation" | "project";
   targetId: string;
   label: string;
   redirectSlug?: string;
+  redirectPath?: string;
 }) {
   const signedIn = useSignedIn();
   const report = useServerFn(reportContentFn);
@@ -504,7 +506,7 @@ export function ReportButton({
         to="/auth"
         search={{
           mode: "signin",
-          redirect: redirectSlug ? `/talent/${redirectSlug}` : "/discover",
+          redirect: redirectPath ?? (redirectSlug ? `/talent/${redirectSlug}` : "/discover"),
         }}
         className="text-xs text-muted-foreground underline"
       >

@@ -172,6 +172,7 @@ export const STAGING_MIGRATION_MANIFEST = [
   { file: "20261216110000_talent_bookings_messages.sql" },
   { file: "20261216111000_talent_discovery_ratings.sql" },
   { file: "20261216120000_talent_custom_orders.sql" },
+  { file: "20261216130000_talent_projects.sql" },
 ];
 
 /** Readiness probes for master-checklist verification (staging). */
@@ -411,5 +412,27 @@ export const STAGING_READINESS_CHECKS = [
         'execute'
       )
       and not has_function_privilege('anon', 'public.get_my_shop_orders()', 'execute') as ok`,
+  },
+  {
+    id: "talent_projects_private",
+    label: "projects and proposals have row-level security and need a signed-in user to post",
+    sql: `select (select bool_and(c.relrowsecurity) from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relname in ('talent_projects', 'project_proposals'))
+      and not has_function_privilege(
+        'anon',
+        'public.save_talent_project(uuid,text,text,text,text,text,text,numeric,numeric,text,date,date,boolean)',
+        'execute'
+      )
+      and not has_function_privilege(
+        'anon',
+        'public.submit_project_proposal(uuid,uuid,text,numeric,text)',
+        'execute'
+      )
+      and has_function_privilege(
+        'anon',
+        'public.list_public_projects(text,text,text,integer,integer)',
+        'execute'
+      ) as ok`,
   },
 ];

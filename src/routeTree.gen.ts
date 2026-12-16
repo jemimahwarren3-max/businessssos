@@ -23,6 +23,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketRouteImport } from './routes/market'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -46,11 +47,13 @@ import { Route as AuthenticatedInventoryRouteImport } from './routes/_authentica
 import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticated/invoices'
 import { Route as AuthenticatedLayByRouteImport } from './routes/_authenticated/lay-by'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
+import { Route as AuthenticatedMyProjectsRouteImport } from './routes/_authenticated/my-projects'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOnlineOrdersRouteImport } from './routes/_authenticated/online-orders'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedProposalsRouteImport } from './routes/_authenticated/proposals'
 import { Route as AuthenticatedPurchaseOrdersRouteImport } from './routes/_authenticated/purchase-orders'
 import { Route as AuthenticatedQuotesRouteImport } from './routes/_authenticated/quotes'
 import { Route as AuthenticatedRecurringInvoicesRouteImport } from './routes/_authenticated/recurring-invoices'
@@ -88,6 +91,7 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalRefundsRouteImport } from './routes/legal.refunds'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as MarketCartsRouteImport } from './routes/market.carts'
+import { Route as ProjectsIdRouteImport } from './routes/projects_.$id'
 import { Route as StoreSlugRouteImport } from './routes/store.$slug'
 import { Route as TalentSlugRouteImport } from './routes/talent.$slug'
 import { Route as AuthenticatedConversationIdRouteImport } from './routes/_authenticated/conversation.$id'
@@ -176,6 +180,11 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -294,6 +303,11 @@ const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMyProjectsRoute = AuthenticatedMyProjectsRouteImport.update({
+  id: '/my-projects',
+  path: '/my-projects',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -319,6 +333,11 @@ const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProposalsRoute = AuthenticatedProposalsRouteImport.update({
+  id: '/proposals',
+  path: '/proposals',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPurchaseOrdersRoute =
@@ -509,6 +528,11 @@ const MarketCartsRoute = MarketCartsRouteImport.update({
   path: '/carts',
   getParentRoute: () => MarketRoute,
 } as any)
+const ProjectsIdRoute = ProjectsIdRouteImport.update({
+  id: '/projects_/$id',
+  path: '/projects/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoreSlugRoute = StoreSlugRouteImport.update({
   id: '/store/$slug',
   path: '/store/$slug',
@@ -635,6 +659,7 @@ export interface FileRoutesByFullPath {
   '/market': typeof MarketRouteWithChildren
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/projects': typeof ProjectsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -658,11 +683,13 @@ export interface FileRoutesByFullPath {
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/lay-by': typeof AuthenticatedLayByRoute
   '/messages': typeof AuthenticatedMessagesRoute
+  '/my-projects': typeof AuthenticatedMyProjectsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/online-orders': typeof AuthenticatedOnlineOrdersRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/proposals': typeof AuthenticatedProposalsRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
@@ -699,6 +726,7 @@ export interface FileRoutesByFullPath {
   '/legal/refunds': typeof LegalRefundsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
+  '/projects/$id': typeof ProjectsIdRoute
   '/store/$slug': typeof StoreSlugRouteWithChildren
   '/talent/$slug': typeof TalentSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -734,6 +762,7 @@ export interface FileRoutesByTo {
   '/market': typeof MarketRouteWithChildren
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/projects': typeof ProjectsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -757,11 +786,13 @@ export interface FileRoutesByTo {
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/lay-by': typeof AuthenticatedLayByRoute
   '/messages': typeof AuthenticatedMessagesRoute
+  '/my-projects': typeof AuthenticatedMyProjectsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/online-orders': typeof AuthenticatedOnlineOrdersRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/proposals': typeof AuthenticatedProposalsRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
@@ -798,6 +829,7 @@ export interface FileRoutesByTo {
   '/legal/refunds': typeof LegalRefundsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
+  '/projects/$id': typeof ProjectsIdRoute
   '/talent/$slug': typeof TalentSlugRoute
   '/admin': typeof AdminIndexRoute
   '/conversation/$id': typeof AuthenticatedConversationIdRoute
@@ -835,6 +867,7 @@ export interface FileRoutesById {
   '/market': typeof MarketRouteWithChildren
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/projects': typeof ProjectsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -858,11 +891,13 @@ export interface FileRoutesById {
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/lay-by': typeof AuthenticatedLayByRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
+  '/_authenticated/my-projects': typeof AuthenticatedMyProjectsRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/online-orders': typeof AuthenticatedOnlineOrdersRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/proposals': typeof AuthenticatedProposalsRoute
   '/_authenticated/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
   '/_authenticated/quotes': typeof AuthenticatedQuotesRoute
   '/_authenticated/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
@@ -899,6 +934,7 @@ export interface FileRoutesById {
   '/legal/refunds': typeof LegalRefundsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
+  '/projects_/$id': typeof ProjectsIdRoute
   '/store/$slug': typeof StoreSlugRouteWithChildren
   '/talent/$slug': typeof TalentSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -937,6 +973,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/pricing'
     | '/privacy'
+    | '/projects'
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
@@ -960,11 +997,13 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/lay-by'
     | '/messages'
+    | '/my-projects'
     | '/notifications'
     | '/onboarding'
     | '/online-orders'
     | '/orders'
     | '/profile'
+    | '/proposals'
     | '/purchase-orders'
     | '/quotes'
     | '/recurring-invoices'
@@ -1001,6 +1040,7 @@ export interface FileRouteTypes {
     | '/legal/refunds'
     | '/legal/terms'
     | '/market/carts'
+    | '/projects/$id'
     | '/store/$slug'
     | '/talent/$slug'
     | '/admin/'
@@ -1036,6 +1076,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/pricing'
     | '/privacy'
+    | '/projects'
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
@@ -1059,11 +1100,13 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/lay-by'
     | '/messages'
+    | '/my-projects'
     | '/notifications'
     | '/onboarding'
     | '/online-orders'
     | '/orders'
     | '/profile'
+    | '/proposals'
     | '/purchase-orders'
     | '/quotes'
     | '/recurring-invoices'
@@ -1100,6 +1143,7 @@ export interface FileRouteTypes {
     | '/legal/refunds'
     | '/legal/terms'
     | '/market/carts'
+    | '/projects/$id'
     | '/talent/$slug'
     | '/admin'
     | '/conversation/$id'
@@ -1136,6 +1180,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/pricing'
     | '/privacy'
+    | '/projects'
     | '/reset-password'
     | '/signup'
     | '/sitemap.xml'
@@ -1159,11 +1204,13 @@ export interface FileRouteTypes {
     | '/_authenticated/invoices'
     | '/_authenticated/lay-by'
     | '/_authenticated/messages'
+    | '/_authenticated/my-projects'
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
     | '/_authenticated/online-orders'
     | '/_authenticated/orders'
     | '/_authenticated/profile'
+    | '/_authenticated/proposals'
     | '/_authenticated/purchase-orders'
     | '/_authenticated/quotes'
     | '/_authenticated/recurring-invoices'
@@ -1200,6 +1247,7 @@ export interface FileRouteTypes {
     | '/legal/refunds'
     | '/legal/terms'
     | '/market/carts'
+    | '/projects_/$id'
     | '/store/$slug'
     | '/talent/$slug'
     | '/admin/'
@@ -1238,6 +1286,7 @@ export interface RootRouteChildren {
   MarketRoute: typeof MarketRouteWithChildren
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  ProjectsRoute: typeof ProjectsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1255,6 +1304,7 @@ export interface RootRouteChildren {
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalRefundsRoute: typeof LegalRefundsRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  ProjectsIdRoute: typeof ProjectsIdRoute
   StoreSlugRoute: typeof StoreSlugRouteWithChildren
   TalentSlugRoute: typeof TalentSlugRoute
   ApiInternalFlushMailRoute: typeof ApiInternalFlushMailRoute
@@ -1358,6 +1408,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1521,6 +1578,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMessagesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/my-projects': {
+      id: '/_authenticated/my-projects'
+      path: '/my-projects'
+      fullPath: '/my-projects'
+      preLoaderRoute: typeof AuthenticatedMyProjectsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -1554,6 +1618,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/proposals': {
+      id: '/_authenticated/proposals'
+      path: '/proposals'
+      fullPath: '/proposals'
+      preLoaderRoute: typeof AuthenticatedProposalsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/purchase-orders': {
@@ -1815,6 +1886,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketCartsRouteImport
       parentRoute: typeof MarketRoute
     }
+    '/projects_/$id': {
+      id: '/projects_/$id'
+      path: '/projects/$id'
+      fullPath: '/projects/$id'
+      preLoaderRoute: typeof ProjectsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/store/$slug': {
       id: '/store/$slug'
       path: '/store/$slug'
@@ -1975,11 +2053,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLayByRoute: typeof AuthenticatedLayByRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
+  AuthenticatedMyProjectsRoute: typeof AuthenticatedMyProjectsRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOnlineOrdersRoute: typeof AuthenticatedOnlineOrdersRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedProposalsRoute: typeof AuthenticatedProposalsRoute
   AuthenticatedPurchaseOrdersRoute: typeof AuthenticatedPurchaseOrdersRoute
   AuthenticatedQuotesRoute: typeof AuthenticatedQuotesRoute
   AuthenticatedRecurringInvoicesRoute: typeof AuthenticatedRecurringInvoicesRoute
@@ -2019,11 +2099,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLayByRoute: AuthenticatedLayByRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
+  AuthenticatedMyProjectsRoute: AuthenticatedMyProjectsRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedOnlineOrdersRoute: AuthenticatedOnlineOrdersRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedProposalsRoute: AuthenticatedProposalsRoute,
   AuthenticatedPurchaseOrdersRoute: AuthenticatedPurchaseOrdersRoute,
   AuthenticatedQuotesRoute: AuthenticatedQuotesRoute,
   AuthenticatedRecurringInvoicesRoute: AuthenticatedRecurringInvoicesRoute,
@@ -2151,6 +2233,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketRoute: MarketRouteWithChildren,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  ProjectsRoute: ProjectsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -2168,6 +2251,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalRefundsRoute: LegalRefundsRoute,
   LegalTermsRoute: LegalTermsRoute,
+  ProjectsIdRoute: ProjectsIdRoute,
   StoreSlugRoute: StoreSlugRouteWithChildren,
   TalentSlugRoute: TalentSlugRoute,
   ApiInternalFlushMailRoute: ApiInternalFlushMailRoute,

@@ -773,6 +773,27 @@ export async function resolveContentReportAdmin(
   return { ok: true as const };
 }
 
+export async function setProjectHiddenAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  input: { projectId: string; hidden: boolean; note: string },
+) {
+  await requireAdmin(userId, tokens);
+  const { error } = await untypedRpc("admin_set_project_hidden", {
+    _project_id: input.projectId,
+    _hidden: input.hidden,
+    _reason: input.note,
+  });
+  if (error) dbFail("set project hidden", error);
+  await logPlatformAudit(
+    userId,
+    input.hidden ? "talent.project.hide" : "talent.project.show",
+    input.note,
+    { project_id: input.projectId },
+  );
+  return { ok: true as const };
+}
+
 export async function listTalentReviewsAdmin(
   userId: string,
   tokens: SupabaseTokens,

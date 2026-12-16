@@ -6,6 +6,7 @@ import {
   listTalentProfilesAdmin,
   listTalentReviewsAdmin,
   resolveContentReportAdmin,
+  setProjectHiddenAdmin,
   setTalentReviewStatusAdmin,
   setTalentVerificationAdmin,
 } from "@/lib/admin/admin.server";
@@ -76,4 +77,13 @@ export const setTalentReviewStatusFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) =>
     setTalentReviewStatusAdmin(context.userId, context.tokens, data),
+  );
+
+export const setProjectHiddenFn = createServerFn({ method: "POST" })
+  .middleware(adminLimit)
+  .inputValidator((data: unknown) =>
+    z.object({ projectId: z.string().uuid(), hidden: z.boolean(), note: noteSchema }).parse(data),
+  )
+  .handler(async ({ data, context }) =>
+    setProjectHiddenAdmin(context.userId, context.tokens, data),
   );
