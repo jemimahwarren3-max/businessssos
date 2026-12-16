@@ -8,6 +8,8 @@ import { TALENT_CATEGORIES } from "@/lib/talent-categories";
 import {
   AVAILABILITY_LABEL,
   DISCOVER_PAGE_SIZE,
+  QUOTE_MAX_TALENTS,
+  formatTalentPrice,
   WORK_MODES,
   WORK_MODE_LABEL,
   discoverSearchSchema,
@@ -15,6 +17,8 @@ import {
   type DiscoverSearch,
 } from "@/lib/talent/talent.contract";
 import { searchTalentFn } from "@/lib/talent/talent.functions";
+import { QuoteDialog } from "@/components/talent/talent-requests";
+import { useSignedIn } from "@/hooks/use-signed-in";
 
 const EMPTY: DiscoverResult = { total: 0, results: [] };
 
@@ -61,6 +65,17 @@ function DiscoverPage() {
   const navigate = useNavigate({ from: "/discover" });
   const [query, setQuery] = useState(search.q);
   const [city, setCity] = useState(search.city);
+  const signedIn = useSignedIn();
+  const [picked, setPicked] = useState<{ slug: string; name: string }[]>([]);
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const toggle = (slug: string, name: string) =>
+    setPicked((prev) =>
+      prev.some((item) => item.slug === slug)
+        ? prev.filter((item) => item.slug !== slug)
+        : prev.length >= QUOTE_MAX_TALENTS
+          ? prev
+          : [...prev, { slug, name }],
+    );
 
   const go = (patch: Partial<DiscoverSearch>) =>
     navigate({ search: (prev) => ({ ...prev, page: 1, ...patch }) });
@@ -138,7 +153,20 @@ function DiscoverPage() {
           />
           Only with checked details
         </label>
+        <select
+          aria-label="Rating"
+          className="h-9 rounded-md border border-border bg-background px-2"
+          value={search.rating}
+          onChange={(event) => go({ rating: Number(event.target.value) })}
+        >
+          <option value={0}>Any rating</option>
+          <option value={4}>4 stars and up</option>
+          <option value={3}>3 stars and up</option>
+        </select>
       </div>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Tick up to {QUOTE_MAX_TALENTS} people to ask them all for a quote at once.
+      </p>
 
       {failed ? (
         <p className="mt-8 text-sm text-destructive">
@@ -161,7 +189,19 @@ function DiscoverPage() {
           </p>
           <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {result.results.map((card) => (
-              <li key={card.slug}>
+              <li key={card.slug} className="relative">
+                <label className="absolute right-2 top-2 z-10 flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-xs shadow">
+                  <input
+                    type="checkbox"
+                    checked={picked.some((item) => item.slug === card.slug)}
+                    disabled={
+                      !picked.some((item) => item.slug === card.slug) &&
+                      picked.length >= QUOTE_MAX_TALENTS
+                    }
+                    onChange={() => toggle(card.slug, card.display_name)}
+                  />
+                  Ask for quote
+                </label>
                 <Link
                   to="/talent/$slug"
                   params={{ slug: card.slug }}
@@ -198,6 +238,16 @@ function DiscoverPage() {
                         {AVAILABILITY_LABEL[card.availability]}
                         {card.verified_count > 0 ? " · Details checked" : ""}
                       </p>
+                      {card.rating_average !== null && card.rating_count > 0 ? (
+                        <p className="mt-1 text-xs">
+                          ★ {card.rating_average.toFixed(1)} ({card.rating_count})
+                        </p>
+                      ) : null}
+                      {card.from_price !== null ? (
+                        <p className="mt-1 text-xs">
+                          From {formatTalentPrice(card.from_price, card.currency, "fixed")}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 </Link>
@@ -227,6 +277,43 @@ function DiscoverPage() {
           ) : null}
         </>
       )}
+      {picked.length > 0 ? (
+        <div className="sticky bottom-4 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 shadow-lg">
+          <p className="text-sm">
+            {picked.length} chosen: {picked.map((item) => item.name).join(", ")}
+          </p>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setPicked([])}>
+              Clear
+            </Button>
+            {signedIn === false ? (
+              <Button asChild size="sm">
+                <Link to="/auth" search={{ mode: "signin", redirect: "/discover" }}>
+                  Sign in to ask
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                disabled={signedIn === undefined}
+                onClick={() => setQuoteOpen(true)}
+              >
+                Ask for quotes
+              </Button>
+            )}
+          </div>
+        </div>
+      ) : null}
+      {quoteOpen ? (
+        <QuoteDialog
+          slugs={picked.map((item) => item.slug)}
+          names={picked.map((item) => item.name)}
+          service={null}
+          open
+          onOpenChange={setQuoteOpen}
+          onSent={() => setPicked([])}
+        />
+      ) : null}
     </CustomerShoppingShell>
   );
 }

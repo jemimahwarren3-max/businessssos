@@ -45,7 +45,11 @@ function AuthenticatedGate() {
   useEffect(() => {
     if (sessionQuery.isLoading || sessionQuery.isFetching) return;
     if (!sessionQuery.data) {
-      navigateAfterAuth("/auth?mode=signin");
+      const path = window.location.pathname;
+      const comeBack = /^\/(requests|conversation\/[0-9a-f-]{36})$/.test(path);
+      navigateAfterAuth(
+        comeBack ? `/auth?mode=signin&redirect=${encodeURIComponent(path)}` : "/auth?mode=signin",
+      );
     }
   }, [sessionQuery.isLoading, sessionQuery.isFetching, sessionQuery.data]);
 

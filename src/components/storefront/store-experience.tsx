@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { PRICING_SUFFIX } from "@/lib/talent/talent.contract";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { readCart, writeCart, type CartLine } from "@/lib/storefront/cart";
@@ -755,7 +756,7 @@ export function Catalog({ store, query }: { store: PublicStore; query?: string }
               const price =
                 service.pricingType === "quote" && service.price <= 0
                   ? "Quote on request"
-                  : formatMoney(service.price, store.currency);
+                  : `${formatMoney(service.price, store.currency)}${PRICING_SUFFIX[service.pricingType]}`;
               return (
                 <Link
                   key={service.id}

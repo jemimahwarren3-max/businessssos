@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { commerceModelSchema } from "./commerce-model";
+import { PRICING_TYPES } from "./talent/talent.contract";
 
-export const servicePricingTypeSchema = z.enum(["fixed", "quote"]);
+export const servicePricingTypeSchema = z.enum(PRICING_TYPES);
 export const bookingStatusSchema = z.enum([
   "pending",
   "confirmed",

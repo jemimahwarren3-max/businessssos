@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRICING_TYPES } from "@/lib/talent/talent.contract";
 import { TEMPLATE_IDS } from "./templates";
 import { STOREFRONT_THEME_DEFAULTS, STOREFRONT_THEME_SCHEMA } from "./theme";
 
@@ -220,7 +221,7 @@ export const publicStoreSchema = z.object({
         price: z.coerce.number().catch(0),
         durationMinutes: z.coerce.number().catch(60),
         imageUrl: z.string().nullable().catch(null),
-        pricingType: z.enum(["fixed", "quote"]).catch("fixed"),
+        pricingType: z.enum(PRICING_TYPES).catch("fixed"),
         requiresBooking: z.boolean().catch(true),
         categoryId: z.string().nullable().catch(null),
         categoryName: z.string().nullable().catch(null),

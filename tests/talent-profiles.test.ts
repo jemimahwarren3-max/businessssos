@@ -99,6 +99,7 @@ describe("discover search", () => {
       city: "",
       mode: "",
       verified: false,
+      rating: 0,
       page: 1,
     });
   });

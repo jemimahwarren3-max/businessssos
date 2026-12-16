@@ -1,3 +1,4 @@
+import type { PricingType } from "@/lib/talent/talent.contract";
 import type { Json } from "@/integrations/supabase/types";
 import { createAnonClient } from "@/lib/auth/session.server";
 import { AppError, assertCanWrite, assertPermission, dbFail, type Db } from "./business.server";
@@ -39,7 +40,7 @@ export type ServiceRow = {
   price: number;
   durationMinutes: number;
   imageUrl: string | null;
-  pricingType: "fixed" | "quote";
+  pricingType: PricingType;
   requiresBooking: boolean;
   published: boolean;
   isActive: boolean;
@@ -105,7 +106,7 @@ export type PublicService = {
   price: number;
   durationMinutes: number;
   imageUrl: string | null;
-  pricingType: "fixed" | "quote";
+  pricingType: PricingType;
   requiresBooking: boolean;
   categoryId: string | null;
   categoryName: string | null;

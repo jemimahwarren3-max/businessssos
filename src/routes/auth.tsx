@@ -32,12 +32,15 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const searchSchema = z.object({
   mode: z.enum(["signin", "signup", "reset"]).default("signin").catch("signin"),
   reason: z.enum(["oauth"]).optional().catch(undefined),
-  // Only ever used to bounce back to an invite link after auth, deliberately
-  // narrow (not a general-purpose redirect target) to rule out open-redirect
-  // abuse via a crafted /auth?redirect= link.
+  // Only ever used to bounce back to an invite link, a talent profile, or the
+  // customer's own requests and messages after auth. Deliberately narrow (not a
+  // general-purpose redirect target) to rule out open-redirect abuse via a
+  // crafted /auth?redirect= link.
   redirect: z
     .string()
-    .regex(/^\/invite\/[a-zA-Z0-9]+$/)
+    .regex(
+      /^\/(invite\/[a-zA-Z0-9]+|talent\/[a-z0-9-]{1,60}|discover|requests|conversation\/[0-9a-f-]{36})$/,
+    )
     .optional()
     .catch(undefined),
   // Supabase sometimes lands on /auth when Site URL is wrong, forward to the real handler.
@@ -233,6 +236,10 @@ function AuthPage() {
               refreshToken: signUpData.session.refresh_token,
             },
           });
+          if (redirect) {
+            navigateAfterAuth(redirect);
+            return;
+          }
           const destination = await fetchPostAuthDestination();
           const path = destination.path === "/auth" ? "/onboarding" : destination.path;
           navigateAfterAuth(path);
@@ -242,7 +249,7 @@ function AuthPage() {
         return;
       }
       const signInResult = await signInFn({ data: { email: email.trim(), password } });
-      navigateAfterAuth(signInResult.path ?? "/onboarding");
+      navigateAfterAuth(redirect ?? signInResult.path ?? "/onboarding");
     } catch (error) {
       toast.error(readableError(error as Error, "We couldn't complete that. Please try again."));
     } finally {
