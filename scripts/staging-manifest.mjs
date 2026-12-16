@@ -165,6 +165,10 @@ export const STAGING_MIGRATION_MANIFEST = [
   { file: "20261109100000_stock_assistant_role.sql" },
   { file: "20261109110000_stock_assistant_permissions.sql" },
   { file: "20261109120000_cash_sale_auto_session.sql" },
+  { file: "20261216090000_business_tools_switch.sql" },
+  { file: "20261216091000_talent_categories.sql" },
+  { file: "20261216100000_talent_profiles.sql" },
+  { file: "20261216101000_talent_discovery.sql" },
 ];
 
 /** Readiness probes for master-checklist verification (staging). */
@@ -338,6 +342,31 @@ export const STAGING_READINESS_CHECKS = [
       where n.nspname = 'public'
         and p.proname = 'get_setup_progress'
         and pg_get_functiondef(p.oid) like '%is_business_member%'
+    ) as ok`,
+  },
+  {
+    id: "talent_profiles_rls",
+    label: "talent_profiles exists with row level security on",
+    sql: `select coalesce((
+      select c.relrowsecurity from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relname = 'talent_profiles'
+    ), false) as ok`,
+  },
+  {
+    id: "talent_search_public",
+    label: "search_talent() is callable by anonymous visitors",
+    sql: `select coalesce(has_function_privilege(
+      'anon', 'public.search_talent(text,text,text,text,boolean,integer,integer)', 'execute'
+    ), false) as ok`,
+  },
+  {
+    id: "talent_admin_private",
+    label: "admin_set_talent_verification() is not callable by signed-in users",
+    sql: `select not has_function_privilege(
+      'authenticated',
+      'public.admin_set_talent_verification(uuid,text,boolean,text,uuid)',
+      'execute'
     ) as ok`,
   },
 ];

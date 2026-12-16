@@ -13,6 +13,7 @@ import {
 import { MarketingShell } from "@/components/marketing-shell";
 import { PublishedShopGrid } from "@/components/storefront/published-shop-card";
 import { TemplatePreview } from "@/components/storefront/template-preview";
+import { TalentSearchBox } from "@/components/talent/talent-search-box";
 import { Button } from "@/components/ui/button";
 import { BRAND, HOME_SEO } from "@/lib/brand";
 import { PLAN_MONTHLY_USD, planAmountZig } from "@/lib/billing-plans";
@@ -198,6 +199,7 @@ function Landing() {
           </p>
           <h1 className="text-5xl leading-[1.05] md:text-6xl">{heroTitle}</h1>
           <p className="mt-6 max-w-lg text-lg text-muted-foreground">{heroSubtitle}</p>
+          <TalentSearchBox />
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               to="/stores"

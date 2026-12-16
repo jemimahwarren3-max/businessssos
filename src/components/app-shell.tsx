@@ -19,6 +19,7 @@ import {
   HelpCircle,
   History,
   LayoutDashboard,
+  UserRound,
   Lightbulb,
   LogOut,
   MapPin,
@@ -142,7 +143,15 @@ function navGroupsFor(model: CommerceModel): { label: string; items: NavItem[] }
   return [
     {
       label: "Overview",
-      items: [{ to: "/dashboard", label: "Dashboard", icon: LayoutDashboard }],
+      items: [
+        { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        {
+          to: "/profile",
+          label: "Talent profile",
+          icon: UserRound,
+          permission: "business.settings",
+        },
+      ],
     },
     { label: "Business", items: businessItems },
     {

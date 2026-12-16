@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as DownloadRouteImport } from './routes/download'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
@@ -47,6 +48,7 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOnlineOrdersRouteImport } from './routes/_authenticated/online-orders'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPurchaseOrdersRouteImport } from './routes/_authenticated/purchase-orders'
 import { Route as AuthenticatedQuotesRouteImport } from './routes/_authenticated/quotes'
 import { Route as AuthenticatedRecurringInvoicesRouteImport } from './routes/_authenticated/recurring-invoices'
@@ -70,6 +72,7 @@ import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminPersonalizeRouteImport } from './routes/admin/personalize'
 import { Route as AdminStoresRouteImport } from './routes/admin/stores'
 import { Route as AdminSystemRouteImport } from './routes/admin/system'
+import { Route as AdminTalentRouteImport } from './routes/admin/talent'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as AuthConfirmRouteImport } from './routes/auth_.confirm'
 import { Route as AuthRecoverRouteImport } from './routes/auth_.recover'
@@ -82,6 +85,7 @@ import { Route as LegalRefundsRouteImport } from './routes/legal.refunds'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as MarketCartsRouteImport } from './routes/market.carts'
 import { Route as StoreSlugRouteImport } from './routes/store.$slug'
+import { Route as TalentSlugRouteImport } from './routes/talent.$slug'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings.account'
 import { Route as AuthenticatedSettingsAuditLogRouteImport } from './routes/_authenticated/settings.audit-log'
 import { Route as AuthenticatedSettingsBillingRouteImport } from './routes/_authenticated/settings.billing'
@@ -122,6 +126,11 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DownloadRoute = DownloadRouteImport.update({
@@ -291,6 +300,11 @@ const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPurchaseOrdersRoute =
   AuthenticatedPurchaseOrdersRouteImport.update({
     id: '/purchase-orders',
@@ -409,6 +423,11 @@ const AdminSystemRoute = AdminSystemRouteImport.update({
   path: '/system',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminTalentRoute = AdminTalentRouteImport.update({
+  id: '/talent',
+  path: '/talent',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth_/callback',
   path: '/auth/callback',
@@ -467,6 +486,11 @@ const MarketCartsRoute = MarketCartsRouteImport.update({
 const StoreSlugRoute = StoreSlugRouteImport.update({
   id: '/store/$slug',
   path: '/store/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TalentSlugRoute = TalentSlugRouteImport.update({
+  id: '/talent/$slug',
+  path: '/talent/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedSettingsAccountRoute =
@@ -570,6 +594,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/discover': typeof DiscoverRoute
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
@@ -603,6 +628,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/online-orders': typeof AuthenticatedOnlineOrdersRoute
   '/orders': typeof AuthenticatedOrdersRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
@@ -625,6 +651,7 @@ export interface FileRoutesByFullPath {
   '/admin/personalize': typeof AdminPersonalizeRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/system': typeof AdminSystemRoute
+  '/admin/talent': typeof AdminTalentRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/auth/recover': typeof AuthRecoverRoute
@@ -637,6 +664,7 @@ export interface FileRoutesByFullPath {
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
   '/store/$slug': typeof StoreSlugRouteWithChildren
+  '/talent/$slug': typeof TalentSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/audit-log': typeof AuthenticatedSettingsAuditLogRoute
@@ -660,6 +688,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/discover': typeof DiscoverRoute
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
@@ -693,6 +722,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/online-orders': typeof AuthenticatedOnlineOrdersRoute
   '/orders': typeof AuthenticatedOrdersRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
@@ -715,6 +745,7 @@ export interface FileRoutesByTo {
   '/admin/personalize': typeof AdminPersonalizeRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/system': typeof AdminSystemRoute
+  '/admin/talent': typeof AdminTalentRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/auth/recover': typeof AuthRecoverRoute
@@ -726,6 +757,7 @@ export interface FileRoutesByTo {
   '/legal/refunds': typeof LegalRefundsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
+  '/talent/$slug': typeof TalentSlugRoute
   '/admin': typeof AdminIndexRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/audit-log': typeof AuthenticatedSettingsAuditLogRoute
@@ -752,6 +784,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/discover': typeof DiscoverRoute
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
@@ -785,6 +818,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/online-orders': typeof AuthenticatedOnlineOrdersRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
   '/_authenticated/quotes': typeof AuthenticatedQuotesRoute
   '/_authenticated/recurring-invoices': typeof AuthenticatedRecurringInvoicesRoute
@@ -807,6 +841,7 @@ export interface FileRoutesById {
   '/admin/personalize': typeof AdminPersonalizeRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/system': typeof AdminSystemRoute
+  '/admin/talent': typeof AdminTalentRoute
   '/auth_/callback': typeof AuthCallbackRoute
   '/auth_/confirm': typeof AuthConfirmRoute
   '/auth_/recover': typeof AuthRecoverRoute
@@ -819,6 +854,7 @@ export interface FileRoutesById {
   '/legal/terms': typeof LegalTermsRoute
   '/market/carts': typeof MarketCartsRoute
   '/store/$slug': typeof StoreSlugRouteWithChildren
+  '/talent/$slug': typeof TalentSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/audit-log': typeof AuthenticatedSettingsAuditLogRoute
@@ -845,6 +881,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/about'
     | '/auth'
+    | '/discover'
     | '/download'
     | '/faq'
     | '/features'
@@ -878,6 +915,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/online-orders'
     | '/orders'
+    | '/profile'
     | '/purchase-orders'
     | '/quotes'
     | '/recurring-invoices'
@@ -900,6 +938,7 @@ export interface FileRouteTypes {
     | '/admin/personalize'
     | '/admin/stores'
     | '/admin/system'
+    | '/admin/talent'
     | '/auth/callback'
     | '/auth/confirm'
     | '/auth/recover'
@@ -912,6 +951,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/market/carts'
     | '/store/$slug'
+    | '/talent/$slug'
     | '/admin/'
     | '/settings/account'
     | '/settings/audit-log'
@@ -935,6 +975,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/discover'
     | '/download'
     | '/faq'
     | '/features'
@@ -968,6 +1009,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/online-orders'
     | '/orders'
+    | '/profile'
     | '/purchase-orders'
     | '/quotes'
     | '/recurring-invoices'
@@ -990,6 +1032,7 @@ export interface FileRouteTypes {
     | '/admin/personalize'
     | '/admin/stores'
     | '/admin/system'
+    | '/admin/talent'
     | '/auth/callback'
     | '/auth/confirm'
     | '/auth/recover'
@@ -1001,6 +1044,7 @@ export interface FileRouteTypes {
     | '/legal/refunds'
     | '/legal/terms'
     | '/market/carts'
+    | '/talent/$slug'
     | '/admin'
     | '/settings/account'
     | '/settings/audit-log'
@@ -1026,6 +1070,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/about'
     | '/auth'
+    | '/discover'
     | '/download'
     | '/faq'
     | '/features'
@@ -1059,6 +1104,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/online-orders'
     | '/_authenticated/orders'
+    | '/_authenticated/profile'
     | '/_authenticated/purchase-orders'
     | '/_authenticated/quotes'
     | '/_authenticated/recurring-invoices'
@@ -1081,6 +1127,7 @@ export interface FileRouteTypes {
     | '/admin/personalize'
     | '/admin/stores'
     | '/admin/system'
+    | '/admin/talent'
     | '/auth_/callback'
     | '/auth_/confirm'
     | '/auth_/recover'
@@ -1093,6 +1140,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/market/carts'
     | '/store/$slug'
+    | '/talent/$slug'
     | '/admin/'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/audit-log'
@@ -1119,6 +1167,7 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
+  DiscoverRoute: typeof DiscoverRoute
   DownloadRoute: typeof DownloadRoute
   FaqRoute: typeof FaqRoute
   FeaturesRoute: typeof FeaturesRoute
@@ -1145,6 +1194,7 @@ export interface RootRouteChildren {
   LegalRefundsRoute: typeof LegalRefundsRoute
   LegalTermsRoute: typeof LegalTermsRoute
   StoreSlugRoute: typeof StoreSlugRouteWithChildren
+  TalentSlugRoute: typeof TalentSlugRoute
   ApiInternalFlushMailRoute: typeof ApiInternalFlushMailRoute
 }
 
@@ -1183,6 +1233,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/download': {
@@ -1416,6 +1473,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOrdersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/purchase-orders': {
       id: '/_authenticated/purchase-orders'
       path: '/purchase-orders'
@@ -1577,6 +1641,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSystemRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/talent': {
+      id: '/admin/talent'
+      path: '/talent'
+      fullPath: '/admin/talent'
+      preLoaderRoute: typeof AdminTalentRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/auth_/callback': {
       id: '/auth_/callback'
       path: '/auth/callback'
@@ -1659,6 +1730,13 @@ declare module '@tanstack/react-router' {
       path: '/store/$slug'
       fullPath: '/store/$slug'
       preLoaderRoute: typeof StoreSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/talent/$slug': {
+      id: '/talent/$slug'
+      path: '/talent/$slug'
+      fullPath: '/talent/$slug'
+      preLoaderRoute: typeof TalentSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/settings/account': {
@@ -1802,6 +1880,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOnlineOrdersRoute: typeof AuthenticatedOnlineOrdersRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedPurchaseOrdersRoute: typeof AuthenticatedPurchaseOrdersRoute
   AuthenticatedQuotesRoute: typeof AuthenticatedQuotesRoute
   AuthenticatedRecurringInvoicesRoute: typeof AuthenticatedRecurringInvoicesRoute
@@ -1841,6 +1920,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedOnlineOrdersRoute: AuthenticatedOnlineOrdersRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedPurchaseOrdersRoute: AuthenticatedPurchaseOrdersRoute,
   AuthenticatedQuotesRoute: AuthenticatedQuotesRoute,
   AuthenticatedRecurringInvoicesRoute: AuthenticatedRecurringInvoicesRoute,
@@ -1888,6 +1968,7 @@ interface AdminRouteRouteChildren {
   AdminPersonalizeRoute: typeof AdminPersonalizeRoute
   AdminStoresRoute: typeof AdminStoresRoute
   AdminSystemRoute: typeof AdminSystemRoute
+  AdminTalentRoute: typeof AdminTalentRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -1903,6 +1984,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminPersonalizeRoute: AdminPersonalizeRoute,
   AdminStoresRoute: AdminStoresRoute,
   AdminSystemRoute: AdminSystemRoute,
+  AdminTalentRoute: AdminTalentRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -1953,6 +2035,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
+  DiscoverRoute: DiscoverRoute,
   DownloadRoute: DownloadRoute,
   FaqRoute: FaqRoute,
   FeaturesRoute: FeaturesRoute,
@@ -1979,6 +2062,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalRefundsRoute: LegalRefundsRoute,
   LegalTermsRoute: LegalTermsRoute,
   StoreSlugRoute: StoreSlugRouteWithChildren,
+  TalentSlugRoute: TalentSlugRoute,
   ApiInternalFlushMailRoute: ApiInternalFlushMailRoute,
 }
 export const routeTree = rootRouteImport

@@ -16,6 +16,12 @@ import {
 import { flushWhatsAppOutboxAdmin } from "@/lib/notifications.whatsapp.server";
 import { AppError, dbFail, invalidateWorkspaceCacheForBusiness } from "@/lib/business.server";
 import { getMfaStatus } from "@/lib/auth/mfa.server";
+import {
+  VERIFICATION_LABEL,
+  adminTalentRowSchema,
+  type AdminTalentRow,
+  type AdminVerificationInput,
+} from "@/lib/talent/talent.contract";
 import type { SupabaseTokens } from "@/lib/auth/session.server";
 
 // Thrown when the caller is the platform admin's user ID but hasn't
@@ -693,4 +699,43 @@ export async function updateAdminOpsNotes(
     .eq("id", 1);
   if (error) dbFail("update ops notes", error);
   await logPlatformAudit(userId, "update_ops_notes", input.reason, patch);
+}
+
+// Talent verification badges. Only a platform admin who checked the
+// evidence gives or removes one, and each change is audited.
+export async function listTalentProfilesAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  search: string,
+): Promise<AdminTalentRow[]> {
+  await requireAdmin(userId, tokens);
+  const { data, error } = await untypedRpc("admin_list_talent_profiles", {
+    _limit: 200,
+    _search: search.trim() || null,
+  });
+  if (error) dbFail("list talent profiles", error);
+  return adminTalentRowSchema.array().parse(data ?? []);
+}
+
+export async function setTalentVerificationAdmin(
+  userId: string,
+  tokens: SupabaseTokens,
+  input: AdminVerificationInput,
+) {
+  await requireAdmin(userId, tokens);
+  const { error } = await untypedRpc("admin_set_talent_verification", {
+    _business_id: input.businessId,
+    _kind: input.kind,
+    _verified: input.verified,
+    _note: input.note,
+    _actor_user_id: userId,
+  });
+  if (error) dbFail("set talent verification", error);
+  await logPlatformAudit(
+    userId,
+    input.verified ? "talent.verification.grant" : "talent.verification.revoke",
+    input.note,
+    { business_id: input.businessId, kind: input.kind, label: VERIFICATION_LABEL[input.kind] },
+  );
+  return { ok: true as const };
 }
