@@ -173,6 +173,7 @@ export const STAGING_MIGRATION_MANIFEST = [
   { file: "20261216111000_talent_discovery_ratings.sql" },
   { file: "20261216120000_talent_custom_orders.sql" },
   { file: "20261216130000_talent_projects.sql" },
+  { file: "20261216140000_talent_opportunities.sql" },
 ];
 
 /** Readiness probes for master-checklist verification (staging). */
@@ -432,6 +433,25 @@ export const STAGING_READINESS_CHECKS = [
       and has_function_privilege(
         'anon',
         'public.list_public_projects(text,text,text,integer,integer)',
+        'execute'
+      ) as ok`,
+  },
+  {
+    id: "talent_opportunities_private",
+    label: "opportunities need a signed-in user to apply and only an admin can check organisations",
+    sql: `select (select bool_and(c.relrowsecurity) from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relname in
+          ('organisation_profiles', 'opportunities', 'opportunity_applications', 'opportunity_invites'))
+      and not has_function_privilege('anon', 'public.apply_to_opportunity(uuid,uuid,text)', 'execute')
+      and not has_function_privilege(
+        'authenticated',
+        'public.admin_set_organisation_verified(uuid,boolean,text,uuid)',
+        'execute'
+      )
+      and has_function_privilege(
+        'anon',
+        'public.list_public_opportunities(text,text,text,integer,integer)',
         'execute'
       ) as ok`,
   },

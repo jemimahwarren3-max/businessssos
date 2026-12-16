@@ -480,7 +480,7 @@ export function ReportButton({
   redirectSlug,
   redirectPath,
 }: {
-  targetKind: "profile" | "conversation" | "project";
+  targetKind: "profile" | "conversation" | "project" | "organisation" | "opportunity";
   targetId: string;
   label: string;
   redirectSlug?: string;

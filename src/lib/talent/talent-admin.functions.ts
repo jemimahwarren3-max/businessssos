@@ -3,9 +3,12 @@ import { z } from "zod";
 import { authedRateLimit } from "@/lib/rate-limit.server";
 import {
   listContentReportsAdmin,
+  listOrganisationsAdmin,
   listTalentProfilesAdmin,
   listTalentReviewsAdmin,
   resolveContentReportAdmin,
+  setOpportunityHiddenAdmin,
+  setOrganisationVerifiedAdmin,
   setProjectHiddenAdmin,
   setTalentReviewStatusAdmin,
   setTalentVerificationAdmin,
@@ -86,4 +89,35 @@ export const setProjectHiddenFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) =>
     setProjectHiddenAdmin(context.userId, context.tokens, data),
+  );
+
+export const getAdminOrganisationsFn = createServerFn({ method: "POST" })
+  .middleware(adminLimit)
+  .inputValidator((data: unknown) =>
+    z.object({ onlyUnverified: z.boolean().default(true) }).parse(data ?? {}),
+  )
+  .handler(async ({ data, context }) =>
+    listOrganisationsAdmin(context.userId, context.tokens, data.onlyUnverified),
+  );
+
+export const setOrganisationVerifiedFn = createServerFn({ method: "POST" })
+  .middleware(adminLimit)
+  .inputValidator((data: unknown) =>
+    z
+      .object({ organisationId: z.string().uuid(), verified: z.boolean(), note: noteSchema })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) =>
+    setOrganisationVerifiedAdmin(context.userId, context.tokens, data),
+  );
+
+export const setOpportunityHiddenFn = createServerFn({ method: "POST" })
+  .middleware(adminLimit)
+  .inputValidator((data: unknown) =>
+    z
+      .object({ opportunityId: z.string().uuid(), hidden: z.boolean(), note: noteSchema })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) =>
+    setOpportunityHiddenAdmin(context.userId, context.tokens, data),
   );

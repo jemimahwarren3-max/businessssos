@@ -39,7 +39,7 @@ const searchSchema = z.object({
   redirect: z
     .string()
     .regex(
-      /^\/(invite\/[a-zA-Z0-9]+|talent\/[a-z0-9-]{1,60}|discover|requests|conversation\/[0-9a-f-]{36}|projects|projects\/[0-9a-f-]{36}|my-projects)$/,
+      /^\/(invite\/[a-zA-Z0-9]+|talent\/[a-z0-9-]{1,60}|discover|requests|conversation\/[0-9a-f-]{36}|projects|projects\/[0-9a-f-]{36}|my-projects|opportunities|opportunities\/[0-9a-f-]{36}|org\/[a-z0-9-]{3,60}|my-organisation)$/,
     )
     .optional()
     .catch(undefined),
