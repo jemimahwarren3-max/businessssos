@@ -69,6 +69,7 @@ import { friendlyDate } from "@/lib/format";
 import { clearOfflineCacheOnLogout } from "@/lib/offline/db";
 import { HEADER_HINTS, MAIN_NAV_HINTS } from "@/lib/nav-hints";
 import { isCommerceModel, navShowsServicesFirst, type CommerceModel } from "@/lib/commerce-model";
+import { businessToolsEnabled, withoutBusinessTools } from "@/lib/business-tools";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -467,11 +468,17 @@ export function AppShell({
   const commerceModel: CommerceModel = isCommerceModel(rawCommerceModel)
     ? rawCommerceModel
     : "products";
-  const groups = navGroupsFor(commerceModel);
+  const toolsEnabled = businessToolsEnabled(workspace.data?.business?.business_tools_enabled);
+  const groups = navGroupsFor(commerceModel)
+    .map((group) => ({ ...group, items: withoutBusinessTools(group.items, toolsEnabled) }))
+    .filter((group) => group.items.length > 0);
   const permissions = Array.isArray(workspace.data?.permissions) ? workspace.data.permissions : [];
   const mobileNav = mobileNavFor(groups, permissions);
   const moreNav = visibleNavItems(
-    [...groups.flatMap((group) => group.items), ...SECONDARY_NAV],
+    [
+      ...groups.flatMap((group) => group.items),
+      ...withoutBusinessTools(SECONDARY_NAV, toolsEnabled),
+    ],
     permissions,
   ).filter(
     (item, index, items) =>

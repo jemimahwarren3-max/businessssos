@@ -58,6 +58,11 @@ export const setCommerceModelSchema = z.object({
   commerceModel: commerceModelSchema,
 });
 
+export const setBusinessToolsSchema = z.object({
+  businessId: z.string().uuid(),
+  enabled: z.boolean(),
+});
+
 export const weekdayHoursSchema = z.object({
   weekday: z.coerce.number().int().min(0).max(6),
   isClosed: z.boolean().default(false),

@@ -116,6 +116,16 @@ const BUSINESS_WORKSPACE_COLUMNS =
   "id, name, business_type, currency, onboarding_completed, logo_url, business_path, setup_completed_at";
 
 export async function loadBusinessWorkspaceRow(supabase: Db, businessId: string) {
+  const withTools = await supabase
+    .from("businesses")
+    .select(`${BUSINESS_WORKSPACE_COLUMNS}, commerce_model, business_tools_enabled`)
+    .eq("id", businessId)
+    .maybeSingle();
+  if (!withTools.error || !isMissingDbColumn(withTools.error)) return withTools;
+  console.error(
+    "[businessos] business_tools_enabled column missing, loading workspace without it",
+    withTools.error,
+  );
   const withModel = await supabase
     .from("businesses")
     .select(`${BUSINESS_WORKSPACE_COLUMNS}, commerce_model`)
@@ -156,6 +166,7 @@ export type Workspace = {
     business_path: string;
     setup_completed_at: string | null;
     commerce_model?: string;
+    business_tools_enabled?: boolean;
   };
   role: string;
   permissions: string[];

@@ -22,6 +22,7 @@ import {
   saveStaffHours,
   setBookingStatus,
   setCommerceModel,
+  setBusinessToolsEnabled,
   setServiceRequestStatus,
   submitPublicServiceRequest,
   updateService,
@@ -45,6 +46,7 @@ import {
   serviceSchema,
   setBookingStatusSchema,
   setCommerceModelSchema,
+  setBusinessToolsSchema,
   setServiceRequestStatusSchema,
   updateServiceSchema,
 } from "./services.schemas";
@@ -195,6 +197,14 @@ export const setCommerceModelFn = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => parseAndSanitize(setCommerceModelSchema, data))
   .handler(async ({ data, context }) => {
     await setCommerceModel(context.supabase as Db, data.businessId, data.commerceModel);
+    return { ok: true as const };
+  });
+
+export const setBusinessToolsFn = createServerFn({ method: "POST" })
+  .middleware(authAndRateLimit)
+  .inputValidator((data: unknown) => parseAndSanitize(setBusinessToolsSchema, data))
+  .handler(async ({ data, context }) => {
+    await setBusinessToolsEnabled(context.supabase as Db, data.businessId, data.enabled);
     return { ok: true as const };
   });
 
