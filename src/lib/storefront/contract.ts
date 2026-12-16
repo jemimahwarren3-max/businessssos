@@ -86,6 +86,52 @@ const paymentsSchema = z.object({
   manualMethods: z.array(manualPaymentMethodSchema).max(8).catch([]),
 });
 
+// Public shop pages must still open when a shop row holds partial settings
+// (for example a row written directly in SQL, which skips save_storefront's
+// normalizers). Missing keys fall back to safe defaults (delivery matches
+// storefront_normalize_delivery; no payment method is offered unless it was
+// set), so one absent field no longer blanks the whole shop.
+// Writes keep the strict deliverySchema and paymentsSchema.
+const PUBLIC_DELIVERY_DEFAULTS = {
+  pickupEnabled: true,
+  deliveryEnabled: false,
+  flatFee: 0,
+  freeOver: null,
+  minimumOrder: 0,
+  areas: "",
+  estimate: "",
+};
+
+const PUBLIC_PAYMENTS_DEFAULTS = {
+  payOnPickup: false,
+  payOnDelivery: false,
+  quotes: false,
+};
+
+const PUBLIC_SOCIALS_DEFAULTS = {
+  instagram: null,
+  facebook: null,
+  website: null,
+  tiktok: null,
+};
+
+function withDefaults(defaults: Record<string, unknown>) {
+  return (value: unknown) => {
+    const raw =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : {};
+    const merged: Record<string, unknown> = { ...raw };
+    for (const [key, fallback] of Object.entries(defaults)) {
+      if (merged[key] == null) merged[key] = fallback;
+    }
+    return merged;
+  };
+}
+
+const publicDeliverySchema = z.preprocess(withDefaults(PUBLIC_DELIVERY_DEFAULTS), deliverySchema);
+const publicPaymentsSchema = z.preprocess(withDefaults(PUBLIC_PAYMENTS_DEFAULTS), paymentsSchema);
+
 const orderTermsSchema = z.object({
   delivery: deliverySchema.optional(),
   payments: paymentsSchema.optional(),
@@ -199,16 +245,19 @@ export const publicStoreSchema = z.object({
   heroSubtitle: nullableStoreText.catch(""),
   policies: nullableStoreText.catch(""),
   hours: nullableStoreText.catch(""),
-  socials: z.object({
-    instagram: z.string().nullable(),
-    facebook: z.string().nullable(),
-    website: z.string().nullable(),
-    tiktok: z.string().nullable(),
-  }),
+  socials: z.preprocess(
+    withDefaults(PUBLIC_SOCIALS_DEFAULTS),
+    z.object({
+      instagram: z.string().nullable().catch(null),
+      facebook: z.string().nullable().catch(null),
+      website: z.string().nullable().catch(null),
+      tiktok: z.string().nullable().catch(null),
+    }),
+  ),
   currency: z.string(),
   businessType: z.string(),
-  delivery: deliverySchema,
-  payments: paymentsSchema,
+  delivery: publicDeliverySchema,
+  payments: publicPaymentsSchema,
   categories: z.array(z.object({ id: z.string(), name: z.string() })),
   products: z.array(publicProductSchema),
   services: z
