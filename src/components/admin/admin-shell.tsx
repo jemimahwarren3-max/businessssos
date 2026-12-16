@@ -11,6 +11,7 @@ import {
   Settings2,
   Store,
   Truck,
+  BadgeCheck,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ const NAV: {
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/businesses", label: "Businesses", icon: Building2 },
   { to: "/admin/stores", label: "Storefronts", icon: Store },
+  { to: "/admin/talent", label: "Talent profiles", icon: BadgeCheck },
   { to: "/admin/orders", label: "Shop orders", icon: Package },
   { to: "/admin/communications", label: "Email outbox", icon: Megaphone },
   { to: "/admin/billing", label: "Billing & FX", icon: CreditCard },
