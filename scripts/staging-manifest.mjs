@@ -171,6 +171,7 @@ export const STAGING_MIGRATION_MANIFEST = [
   { file: "20261216101000_talent_discovery.sql" },
   { file: "20261216110000_talent_bookings_messages.sql" },
   { file: "20261216111000_talent_discovery_ratings.sql" },
+  { file: "20261216120000_talent_custom_orders.sql" },
 ];
 
 /** Readiness probes for master-checklist verification (staging). */
@@ -397,5 +398,18 @@ export const STAGING_READINESS_CHECKS = [
     ) and not has_function_privilege(
       'authenticated', 'public.admin_set_talent_review_status(uuid,text)', 'execute'
     ) as ok`,
+  },
+  {
+    id: "talent_custom_orders_private",
+    label: "custom orders have row-level security and need a signed-in customer",
+    sql: `select (select c.relrowsecurity from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relname = 'talent_custom_orders')
+      and not has_function_privilege(
+        'anon',
+        'public.request_custom_order(text,uuid,text,text,text,date,text,boolean)',
+        'execute'
+      )
+      and not has_function_privilege('anon', 'public.get_my_shop_orders()', 'execute') as ok`,
   },
 ];

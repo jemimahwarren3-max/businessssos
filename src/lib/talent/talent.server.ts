@@ -49,7 +49,7 @@ export async function untypedRpc(
 }
 
 /** Our talent functions raise B0001 (validation) and B0002 (permission) with plain messages. */
-function talentFail(context: string, error: { message?: string; code?: string }): never {
+export function talentFail(context: string, error: { message?: string; code?: string }): never {
   const code = error.code ?? "";
   const message =
     (error.message ?? "")
@@ -228,7 +228,7 @@ export async function loadDiscover(search: DiscoverSearch): Promise<DiscoverResu
   return parsed.data;
 }
 
-function parseWith<T>(
+export function parseWith<T>(
   context: string,
   result: RpcResult,
   schema: z.ZodType<T>,

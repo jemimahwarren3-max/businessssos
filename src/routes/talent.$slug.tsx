@@ -20,6 +20,8 @@ import {
   TalentReviewsSection,
   TalentServicesSection,
 } from "@/components/talent/talent-requests";
+import { TalentProductsSection } from "@/components/talent/talent-commerce";
+import { getTalentProductsFn } from "@/lib/talent/talent-commerce.functions";
 
 function talentUrl(slug: string): string {
   return `${configuredPlatformOrigin() ?? "http://localhost:8080"}/talent/${slug}`;
@@ -34,7 +36,8 @@ export const Route = createFileRoute("/talent/$slug")({
   loader: async ({ params }) => {
     const profile = await getPublicTalentProfileFn({ data: { slug: params.slug } });
     if (!profile) throw notFound();
-    const [services, reviews] = await Promise.all([
+    const storefrontSlug = profile.storefront_slug;
+    const [services, reviews, products] = await Promise.all([
       getPublicTalentServicesFn({ data: { slug: params.slug } }).catch((error: unknown) => {
         console.error("[businessos] talent services", error);
         return null;
@@ -43,8 +46,14 @@ export const Route = createFileRoute("/talent/$slug")({
         console.error("[businessos] talent reviews", error);
         return null;
       }),
+      storefrontSlug
+        ? getTalentProductsFn({ data: { storefrontSlug } }).catch((error: unknown) => {
+            console.error("[businessos] talent products", error);
+            return null;
+          })
+        : Promise.resolve(null),
     ]);
-    return { profile, services, reviews };
+    return { profile, services, reviews, products };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: `Talent | ${BRAND.name}` }] };
@@ -103,7 +112,7 @@ function TalentNotFound() {
 }
 
 function TalentPage() {
-  const { profile, services, reviews } = Route.useLoaderData();
+  const { profile, services, reviews, products } = Route.useLoaderData();
   const shareText = encodeURIComponent(
     `${profile.display_name} on ${BRAND.name}: ${talentUrl(profile.slug)}`,
   );
@@ -251,6 +260,15 @@ function TalentPage() {
             Services could not be loaded right now. Please refresh the page.
           </p>
         )}
+
+        {profile.storefront_slug && products ? (
+          <TalentProductsSection
+            slug={profile.slug}
+            displayName={profile.display_name}
+            storefrontSlug={profile.storefront_slug}
+            products={products}
+          />
+        ) : null}
 
         {profile.portfolio.length ? (
           <section>

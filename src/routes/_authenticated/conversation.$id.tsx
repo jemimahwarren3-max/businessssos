@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { friendlyDateTime, readableError } from "@/lib/format";
-import type { Conversation } from "@/lib/talent/talent.contract";
+import { SUBJECT_KIND_LABEL, type Conversation } from "@/lib/talent/talent.contract";
 import {
   getConversationFn,
   sendConversationMessageFn,
@@ -147,14 +147,20 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
   return (
     <div className="mt-4 space-y-4">
       <p className="text-sm text-muted-foreground">
-        {conversation.subject_kind === "booking" ? "Booking" : "Quote request"}:{" "}
-        {conversation.subject_label}
+        {SUBJECT_KIND_LABEL[conversation.subject_kind]}: {conversation.subject_label}
       </p>
       <div className="max-h-[60vh] space-y-2 overflow-y-auto rounded-xl border border-border p-3">
         {conversation.messages.length === 0 ? (
           <p className="text-sm text-muted-foreground">No messages yet.</p>
         ) : (
           conversation.messages.map((message) => {
+            if (message.side === "system") {
+              return (
+                <p key={message.id} className="py-1 text-center text-xs text-muted-foreground">
+                  {message.body} · {friendlyDateTime(message.created_at)}
+                </p>
+              );
+            }
             const mine = message.side === conversation.my_side;
             return (
               <div key={message.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
