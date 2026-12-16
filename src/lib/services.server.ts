@@ -368,6 +368,18 @@ export async function setCommerceModel(
   if (result.error) dbFail("set commerce model", result.error);
 }
 
+export async function setBusinessToolsEnabled(
+  supabase: Db,
+  businessId: string,
+  enabled: boolean,
+): Promise<void> {
+  const result = await untypedRpc(supabase, "set_business_tools_enabled", {
+    _business_id: businessId,
+    _enabled: enabled,
+  });
+  if (result.error) dbFail("set business tools", result.error);
+}
+
 export async function listServiceRequests(
   supabase: Db,
   businessId: string,

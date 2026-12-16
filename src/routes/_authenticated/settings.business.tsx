@@ -17,8 +17,10 @@ import {
   getBookingSettingsFn,
   saveBusinessClosuresFn,
   saveBusinessHoursFn,
+  setBusinessToolsFn,
   setCommerceModelFn,
 } from "@/lib/services.functions";
+import { businessToolsEnabled } from "@/lib/business-tools";
 
 export const Route = createFileRoute("/_authenticated/settings/business")({
   head: () => ({ meta: [{ title: "Business | Kwetuu" }] }),
@@ -45,6 +47,8 @@ function BusinessSettings() {
   const saveHours = useServerFn(saveBusinessHoursFn);
   const saveModel = useServerFn(setCommerceModelFn);
   const saveClosures = useServerFn(saveBusinessClosuresFn);
+  const saveTools = useServerFn(setBusinessToolsFn);
+  const savedTools = businessToolsEnabled(workspace.data?.business.business_tools_enabled);
 
   const settings = useQuery({
     queryKey: ["booking-settings", businessId],
@@ -57,6 +61,11 @@ function BusinessSettings() {
   const [hours, setHours] = useState(defaultHours());
   const [closures, setClosures] = useState<{ closedOn: string; reason: string }[]>([]);
   const [newClosedOn, setNewClosedOn] = useState("");
+  const [toolsOn, setToolsOn] = useState(savedTools);
+
+  useEffect(() => {
+    setToolsOn(savedTools);
+  }, [savedTools]);
 
   useEffect(() => {
     if (!settings.data) return;
@@ -98,6 +107,9 @@ function BusinessSettings() {
       await saveClosures({
         data: { businessId: businessId!, dates: closures },
       });
+      if (toolsOn !== savedTools) {
+        await saveTools({ data: { businessId: businessId!, enabled: toolsOn } });
+      }
     },
     onSuccess: async () => {
       toast.success("Business settings saved.");
@@ -145,6 +157,23 @@ function BusinessSettings() {
                   </button>
                 </Hint>
               ))}
+            </div>
+          </section>
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold">Business tools</h2>
+                <p className="text-xs text-muted-foreground">
+                  Shows the till, lay-by, suppliers, purchase orders, invoices, expenses, branches,
+                  cash drawer and time clock in your menu. Turning it off only hides them. Your
+                  records stay.
+                </p>
+              </div>
+              <Switch
+                checked={toolsOn}
+                onCheckedChange={setToolsOn}
+                aria-label="Show business tools"
+              />
             </div>
           </section>
           <section className="space-y-3">

@@ -325,6 +325,7 @@ export type Database = {
           address: string | null;
           business_path: string;
           business_type: Database["public"]["Enums"]["business_type"];
+          business_tools_enabled: boolean;
           commerce_model: string;
           created_at: string;
           created_by: string;
@@ -349,6 +350,7 @@ export type Database = {
           address?: string | null;
           business_path?: string;
           business_type?: Database["public"]["Enums"]["business_type"];
+          business_tools_enabled?: boolean;
           commerce_model?: string;
           created_at?: string;
           created_by: string;
@@ -373,6 +375,7 @@ export type Database = {
           address?: string | null;
           business_path?: string;
           business_type?: Database["public"]["Enums"]["business_type"];
+          business_tools_enabled?: boolean;
           commerce_model?: string;
           created_at?: string;
           created_by?: string;
