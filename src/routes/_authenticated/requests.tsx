@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { CustomerShoppingShell } from "@/components/storefront/customer-shopping-shell";
 import { ConversationList } from "@/components/talent/conversation-list";
+import { MyCustomOrdersSection, MyShopOrdersSection } from "@/components/talent/my-orders";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -175,7 +176,7 @@ function RequestsPage() {
     <CustomerShoppingShell>
       <h1 className="text-2xl font-bold">My requests</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Bookings and quote requests you sent to talent on Kwetuu.
+        Bookings, quotes, custom orders and shop orders you made on Kwetuu.
       </p>
       {requests.isLoading ? (
         <Skeleton className="mt-6 h-48" />
@@ -253,6 +254,8 @@ function RequestsPage() {
               </ul>
             )}
           </section>
+          <MyCustomOrdersSection />
+          <MyShopOrdersSection />
           <Button asChild variant="outline">
             <Link to="/discover" search={discoverSearch()}>
               Find more talent

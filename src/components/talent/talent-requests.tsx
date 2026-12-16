@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSignedIn } from "@/hooks/use-signed-in";
+import { MONEY_NOTE, todayIso } from "./request-helpers";
 import { friendlyDateTime, readableError } from "@/lib/format";
 import {
   REPORT_REASONS,
@@ -32,7 +33,7 @@ import {
   requestTalentQuotesFn,
 } from "@/lib/talent/talent.functions";
 
-function SignInLink({ slug, children }: { slug?: string; children: React.ReactNode }) {
+export function SignInLink({ slug, children }: { slug?: string; children: React.ReactNode }) {
   return (
     <Button asChild>
       <Link
@@ -45,13 +46,13 @@ function SignInLink({ slug, children }: { slug?: string; children: React.ReactNo
   );
 }
 
-function todayIso(): string {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 10);
-}
-
-function AdultBox({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+export function AdultBox({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <label className="flex items-start gap-2 text-sm">
       <Checkbox checked={checked} onCheckedChange={(value) => onChange(value === true)} />
@@ -60,7 +61,7 @@ function AdultBox({ checked, onChange }: { checked: boolean; onChange: (v: boole
   );
 }
 
-function ContactFields({
+export function ContactFields({
   name,
   phone,
   setName,
@@ -95,8 +96,6 @@ function ContactFields({
     </div>
   );
 }
-
-const MONEY_NOTE = `Payment is agreed directly between you and the person you book. Kwetuu does not take payments for bookings.`;
 
 function BookDialog({
   slug,

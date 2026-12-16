@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { friendlyDateTime } from "@/lib/format";
-import type { ConversationSummary } from "@/lib/talent/talent.contract";
+import { SUBJECT_KIND_LABEL, type ConversationSummary } from "@/lib/talent/talent.contract";
 
 export function ConversationList({
   items,
@@ -35,7 +35,7 @@ export function ConversationList({
                 </span>
               </span>
               <span className="block text-xs text-muted-foreground">
-                {item.subject_kind === "booking" ? "Booking" : "Quote"}: {item.subject_label}
+                {SUBJECT_KIND_LABEL[item.subject_kind]}: {item.subject_label}
                 {item.closed ? " · Closed" : ""}
                 {item.unread ? " · New message" : ""}
               </span>

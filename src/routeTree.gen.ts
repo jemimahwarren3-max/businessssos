@@ -35,6 +35,7 @@ import { Route as AuthenticatedBookingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
 import { Route as AuthenticatedCashDrawerRouteImport } from './routes/_authenticated/cash-drawer'
 import { Route as AuthenticatedCommissionRouteImport } from './routes/_authenticated/commission'
+import { Route as AuthenticatedCustomOrdersRouteImport } from './routes/_authenticated/custom-orders'
 import { Route as AuthenticatedCustomersRouteImport } from './routes/_authenticated/customers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
@@ -237,6 +238,12 @@ const AuthenticatedCommissionRoute = AuthenticatedCommissionRouteImport.update({
   path: '/commission',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCustomOrdersRoute =
+  AuthenticatedCustomOrdersRouteImport.update({
+    id: '/custom-orders',
+    path: '/custom-orders',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCustomersRoute = AuthenticatedCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
@@ -640,6 +647,7 @@ export interface FileRoutesByFullPath {
   '/branches': typeof AuthenticatedBranchesRoute
   '/cash-drawer': typeof AuthenticatedCashDrawerRoute
   '/commission': typeof AuthenticatedCommissionRoute
+  '/custom-orders': typeof AuthenticatedCustomOrdersRoute
   '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/expenses': typeof AuthenticatedExpensesRoute
@@ -738,6 +746,7 @@ export interface FileRoutesByTo {
   '/branches': typeof AuthenticatedBranchesRoute
   '/cash-drawer': typeof AuthenticatedCashDrawerRoute
   '/commission': typeof AuthenticatedCommissionRoute
+  '/custom-orders': typeof AuthenticatedCustomOrdersRoute
   '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/expenses': typeof AuthenticatedExpensesRoute
@@ -838,6 +847,7 @@ export interface FileRoutesById {
   '/_authenticated/branches': typeof AuthenticatedBranchesRoute
   '/_authenticated/cash-drawer': typeof AuthenticatedCashDrawerRoute
   '/_authenticated/commission': typeof AuthenticatedCommissionRoute
+  '/_authenticated/custom-orders': typeof AuthenticatedCustomOrdersRoute
   '/_authenticated/customers': typeof AuthenticatedCustomersRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
@@ -939,6 +949,7 @@ export interface FileRouteTypes {
     | '/branches'
     | '/cash-drawer'
     | '/commission'
+    | '/custom-orders'
     | '/customers'
     | '/dashboard'
     | '/expenses'
@@ -1037,6 +1048,7 @@ export interface FileRouteTypes {
     | '/branches'
     | '/cash-drawer'
     | '/commission'
+    | '/custom-orders'
     | '/customers'
     | '/dashboard'
     | '/expenses'
@@ -1136,6 +1148,7 @@ export interface FileRouteTypes {
     | '/_authenticated/branches'
     | '/_authenticated/cash-drawer'
     | '/_authenticated/commission'
+    | '/_authenticated/custom-orders'
     | '/_authenticated/customers'
     | '/_authenticated/dashboard'
     | '/_authenticated/expenses'
@@ -1429,6 +1442,13 @@ declare module '@tanstack/react-router' {
       path: '/commission'
       fullPath: '/commission'
       preLoaderRoute: typeof AuthenticatedCommissionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/custom-orders': {
+      id: '/_authenticated/custom-orders'
+      path: '/custom-orders'
+      fullPath: '/custom-orders'
+      preLoaderRoute: typeof AuthenticatedCustomOrdersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/customers': {
@@ -1944,6 +1964,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBranchesRoute: typeof AuthenticatedBranchesRoute
   AuthenticatedCashDrawerRoute: typeof AuthenticatedCashDrawerRoute
   AuthenticatedCommissionRoute: typeof AuthenticatedCommissionRoute
+  AuthenticatedCustomOrdersRoute: typeof AuthenticatedCustomOrdersRoute
   AuthenticatedCustomersRoute: typeof AuthenticatedCustomersRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
@@ -1987,6 +2008,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBranchesRoute: AuthenticatedBranchesRoute,
   AuthenticatedCashDrawerRoute: AuthenticatedCashDrawerRoute,
   AuthenticatedCommissionRoute: AuthenticatedCommissionRoute,
+  AuthenticatedCustomOrdersRoute: AuthenticatedCustomOrdersRoute,
   AuthenticatedCustomersRoute: AuthenticatedCustomersRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,

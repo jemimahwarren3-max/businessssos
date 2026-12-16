@@ -421,7 +421,7 @@ export type ReviewInput = z.infer<typeof reviewInputSchema>;
 
 export const conversationSummarySchema = z.object({
   id: z.string().uuid(),
-  subject_kind: z.enum(["booking", "quote"]),
+  subject_kind: z.enum(["booking", "quote", "custom_order"]),
   subject_label: z.string(),
   other_name: z.string(),
   last_message_at: z.string(),
@@ -435,7 +435,7 @@ export const conversationSchema = z.object({
   id: z.string().uuid(),
   my_side: z.enum(["business", "customer"]),
   business_id: z.string().uuid(),
-  subject_kind: z.enum(["booking", "quote"]),
+  subject_kind: z.enum(["booking", "quote", "custom_order"]),
   subject_id: z.string().uuid(),
   subject_label: z.string(),
   customer_name: z.string(),
@@ -446,7 +446,7 @@ export const conversationSchema = z.object({
   messages: z.array(
     z.object({
       id: z.string().uuid(),
-      side: z.enum(["business", "customer"]),
+      side: z.enum(["business", "customer", "system"]),
       body: z.string(),
       created_at: z.string(),
     }),
@@ -511,3 +511,158 @@ export const adminReviewSchema = z.object({
   created_at: z.string(),
 });
 export type AdminReview = z.infer<typeof adminReviewSchema>;
+
+export const SUBJECT_KIND_LABEL: Record<"booking" | "quote" | "custom_order", string> = {
+  booking: "Booking",
+  quote: "Quote request",
+  custom_order: "Custom order",
+};
+
+// Phase 3: products and custom orders on talent profiles.
+
+export const talentProductSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  imageUrl: z.string().nullable(),
+  price: z.coerce.number(),
+  currency: z.string(),
+  available: z.boolean(),
+});
+export type TalentProduct = z.infer<typeof talentProductSchema>;
+
+export const FULFILMENT_CHOICES = ["pickup", "delivery", "either"] as const;
+export const FULFILMENT_CHOICE_LABEL: Record<(typeof FULFILMENT_CHOICES)[number], string> = {
+  pickup: "I will collect",
+  delivery: "Deliver to me",
+  either: "Either is fine",
+};
+
+export const customOrderRequestSchema = z.object({
+  slug: z.string().trim().toLowerCase().max(60),
+  productId: z.string().uuid().nullable().default(null),
+  name: nameSchema,
+  phone: phoneSchema,
+  description: z
+    .string()
+    .trim()
+    .min(10, "Describe what you would like made in a sentence or two.")
+    .max(2000),
+  neededBy: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .default(null),
+  fulfilment: z.enum(FULFILMENT_CHOICES),
+  adultConfirmed: adultSchema,
+});
+export type CustomOrderRequestInput = z.infer<typeof customOrderRequestSchema>;
+
+export const customOrderResultSchema = z.object({
+  order_id: z.string().uuid(),
+  conversation_id: z.string().uuid(),
+});
+
+export const CUSTOM_ORDER_STATUSES = [
+  "requested",
+  "quoted",
+  "accepted",
+  "in_progress",
+  "ready",
+  "completed",
+  "declined",
+  "cancelled",
+] as const;
+export type CustomOrderStatus = (typeof CUSTOM_ORDER_STATUSES)[number];
+
+export const CUSTOM_ORDER_STATUS_LABEL: Record<CustomOrderStatus, string> = {
+  requested: "Waiting for a price",
+  quoted: "Price sent",
+  accepted: "Accepted",
+  in_progress: "Being made",
+  ready: "Ready",
+  completed: "Completed",
+  declined: "Declined",
+  cancelled: "Cancelled",
+};
+
+const customOrderBase = {
+  id: z.string().uuid(),
+  status: z.enum(CUSTOM_ORDER_STATUSES),
+  created_at: z.string(),
+  product_name: z.string().nullable(),
+  description: z.string(),
+  needed_by: z.string().nullable(),
+  fulfilment: z.enum(FULFILMENT_CHOICES),
+  quoted_price: z.coerce.number().nullable(),
+  currency: z.string().nullable(),
+  quote_note: z.string().nullable(),
+  payment_status: z.enum(["unpaid", "paid"]),
+  conversation_id: z.string().uuid().nullable(),
+};
+
+export const myCustomOrdersSchema = z.array(
+  z.object({
+    ...customOrderBase,
+    talent_name: z.string(),
+    talent_slug: z.string().nullable(),
+  }),
+);
+export type MyCustomOrders = z.infer<typeof myCustomOrdersSchema>;
+
+export const sellerCustomOrdersSchema = z.array(
+  z.object({
+    ...customOrderBase,
+    customer_name: z.string(),
+    customer_phone: z.string(),
+    payment_recorded_at: z.string().nullable(),
+  }),
+);
+export type SellerCustomOrders = z.infer<typeof sellerCustomOrdersSchema>;
+
+export const customOrderQuoteSchema = z.object({
+  businessId: z.string().uuid(),
+  orderId: z.string().uuid(),
+  price: z.coerce.number().positive("Enter a price above zero.").max(100000000),
+  note: z.string().trim().max(500).default(""),
+});
+
+export const SELLER_CUSTOM_ORDER_STEPS = [
+  "declined",
+  "in_progress",
+  "ready",
+  "completed",
+  "cancelled",
+] as const;
+
+export const customOrderStatusInputSchema = z.object({
+  businessId: z.string().uuid(),
+  orderId: z.string().uuid(),
+  status: z.enum(SELLER_CUSTOM_ORDER_STEPS),
+});
+
+export const customOrderPaymentSchema = z.object({
+  businessId: z.string().uuid(),
+  orderId: z.string().uuid(),
+  note: z.string().trim().max(300).default(""),
+});
+
+export const customOrderResponseSchema = z.object({
+  orderId: z.string().uuid(),
+  action: z.enum(["accept", "cancel"]),
+});
+
+export const myShopOrdersSchema = z.array(
+  z.object({
+    reference: z.string(),
+    store_slug: z.string(),
+    store_name: z.string(),
+    fulfilment_status: z.string(),
+    payment_status: z.string(),
+    fulfilment_method: z.string(),
+    total: z.coerce.number(),
+    currency: z.string(),
+    created_at: z.string(),
+  }),
+);
+export type MyShopOrders = z.infer<typeof myShopOrdersSchema>;
