@@ -180,7 +180,7 @@ describeStaging("talent marketplace journey", () => {
   it("hirer posts a project, talent bids, hirer hires", async () => {
     const [project] = await asUser<{ id: string }>(
       hirer,
-      `select public.save_talent_project(null, '', 'Family portrait day', 'Photos of three generations at our home in Gweru, about two hours, edited files.', '${category}', 'Gweru', 'on_site', 50, 120, 'USD', current_date + 14, null, true)::text as id;`,
+      `select public.save_talent_project(null, '', 'Family portrait day', 'Photos of three generations at our home in Gweru, about two hours, edited files.', '${category}', 'Gweru', 'in_person', 50, 120, 'USD', current_date + 14, null, true)::text as id;`,
     );
     projectId = project!.id;
     const [proposal] = await asUser<{ id: string }>(
@@ -223,7 +223,7 @@ describeStaging("talent marketplace journey", () => {
     await asUser(orgOwner, `select public.set_application_status('${app!.id}', 'shortlisted');`);
     const [mine] = await asUser<{ s: string }>(
       talent,
-      `select e->>'status' as s from jsonb_array_elements(public.list_my_applications('${biz}')) e where e->>'id' = '${app!.id}';`,
+      `select e->>'status' as s from jsonb_array_elements(public.list_my_applications('${biz}')->'applications') e where e->>'id' = '${app!.id}';`,
     );
     expect(mine!.s).toBe("shortlisted");
   });
