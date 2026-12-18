@@ -23,6 +23,8 @@ import { StoreLaunchCentre } from "@/components/storefront/store-launch-centre";
 import { getStorefrontAdminFn } from "@/lib/storefront/storefront.functions";
 import { storePublicUrl } from "@/lib/storefront/host";
 import { BRAND } from "@/lib/brand";
+import { businessToolsEnabled } from "@/lib/business-tools";
+import { TalentHome } from "@/components/talent/talent-home";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   beforeLoad: async () => {
@@ -67,6 +69,7 @@ function Dashboard() {
   const canReadFinancials = hasPermission(workspace.data, "reports.financial");
   const canManageStore = hasPermission(workspace.data, "business.settings");
   const canUseQuickAdd = hasPermission(workspace.data, "ai.use");
+  const toolsEnabled = businessToolsEnabled(workspace.data?.business.business_tools_enabled);
 
   useEffect(() => {
     if (!workspace.isLoading && workspace.data === null) {
@@ -78,7 +81,7 @@ function Dashboard() {
 
   const dashboard = useQuery({
     queryKey: ["dashboard", businessId],
-    enabled: Boolean(businessId),
+    enabled: Boolean(businessId) && toolsEnabled,
     queryFn: () => fetchDashboard({ data: { businessId: businessId!, days: 7 } }),
   });
   const loadStore = useServerFn(getStorefrontAdminFn);
@@ -126,6 +129,23 @@ function Dashboard() {
         </div>
         <Skeleton className="h-72" />
       </div>
+    );
+  }
+
+  if (!toolsEnabled) {
+    return (
+      <AppShell
+        businessName={workspace.data.business.name}
+        role={workspace.data.role}
+        plan={workspace.data.plan}
+        isReadOnly={workspace.data.isReadOnly}
+        billingEnabled={workspace.data.billingEnabled}
+        title={`${greeting()}`}
+        subtitleAsTooltip
+        subtitle="Your profile, requests and work on Kwetuu"
+      >
+        <TalentHome businessId={workspace.data.business.id} />
+      </AppShell>
     );
   }
 

@@ -127,7 +127,7 @@ function AdminPersonalizePage() {
             maxLength={500}
             value={heroTitle}
             onChange={(e) => setHeroTitle(e.target.value)}
-            placeholder="Run your business. Sell online. All in one place."
+            placeholder="Find, book and hire Zimbabwean talent."
           />
         </div>
         <div className="space-y-1.5">

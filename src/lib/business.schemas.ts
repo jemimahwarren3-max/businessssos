@@ -137,6 +137,13 @@ export const createBusinessSchema = z.object({
 });
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;
 
+export const createTalentBusinessSchema = z.object({
+  name: z.string().trim().min(2, "Your name is too short").max(120),
+  city: z.string().trim().min(2, "Add your town or city").max(80),
+  phone: z.string().trim().max(40).default(""),
+});
+export type CreateTalentBusinessInput = z.infer<typeof createTalentBusinessSchema>;
+
 export const saveOnboardingConfigSchema = z.object({
   businessId: z.string().uuid(),
   config: onboardingConfigSchema,

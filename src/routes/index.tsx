@@ -2,18 +2,24 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import {
   ArrowRight,
+  Briefcase,
+  CalendarCheck,
   Check,
+  Megaphone,
   PackagePlus,
   Palette,
   Share2,
-  ShoppingBag,
   Store,
+  UserRound,
   Wallet,
 } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
 import { PublishedShopGrid } from "@/components/storefront/published-shop-card";
 import { TemplatePreview } from "@/components/storefront/template-preview";
 import { TalentSearchBox } from "@/components/talent/talent-search-box";
+import { TALENT_CATEGORIES } from "@/lib/talent-categories";
+import { discoverSearch, projectsSearch } from "@/lib/talent/talent.contract";
+import { opportunitiesSearch } from "@/lib/talent/opportunities.contract";
 import { Button } from "@/components/ui/button";
 import { BRAND, HOME_SEO } from "@/lib/brand";
 import { PLAN_MONTHLY_USD, planAmountZig } from "@/lib/billing-plans";
@@ -117,8 +123,8 @@ function LandingError({ error }: { error: unknown }) {
         <h1 className="text-3xl font-semibold">Discover something you love</h1>
         <p className="mt-3 text-sm text-destructive">{message}</p>
         <Button asChild className="mt-6 rounded-full">
-          <Link to="/auth" search={{ mode: "signup" }}>
-            Start your store
+          <Link to="/discover" search={discoverSearch()}>
+            Find talent
           </Link>
         </Button>
       </div>
@@ -181,42 +187,26 @@ function HeroVisual({ shops }: { shops: ReturnType<typeof featuredPublishedShops
 
 function Landing() {
   const { market, fx, marketing } = Route.useLoaderData();
-  const heroTitle =
-    marketing.heroTitle?.trim() || "Run your business. Sell online. All in one place.";
+  const heroTitle = marketing.heroTitle?.trim() || "Find, book and hire Zimbabwean talent.";
   const heroSubtitle =
     marketing.heroSubtitle?.trim() ||
-    "Manage inventory, sales, customers, invoices and expenses, then create a branded online shop to sell directly to your customers.";
+    "Photographers, designers, developers, musicians, tutors, caterers and more. See their work, book a date, ask for a quote or post a project. You agree payment directly with them.";
   const featuredShops = featuredPublishedShops(market.shops);
   const zigMonthly = planAmountZig(PLAN_MONTHLY_USD.pro, fx);
   const shopHostExample = `yourbrand.${BRAND.domain}`;
 
   return (
     <MarketingShell>
-      <section className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 pb-20 pt-12 md:grid-cols-2 md:pt-20">
-        <div className="rise">
+      <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 md:pt-20">
+        <div className="rise max-w-3xl">
           <p className="mb-5 inline-block rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-foreground">
             Karibu · Mauya · Welcome home
           </p>
           <h1 className="text-5xl leading-[1.05] md:text-6xl">{heroTitle}</h1>
-          <p className="mt-6 max-w-lg text-lg text-muted-foreground">{heroSubtitle}</p>
+          <p className="mt-6 max-w-2xl text-lg text-muted-foreground">{heroSubtitle}</p>
           <TalentSearchBox />
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/stores"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
-            >
-              <ShoppingBag className="size-4" aria-hidden="true" /> Browse stores
-            </Link>
-            <Link
-              to="/auth"
-              search={{ mode: "signup" }}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-foreground/15 px-7 py-4 font-semibold transition-colors hover:border-foreground/40"
-            >
-              Start your store <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            Already have a Kwetuu store?{" "}
+            Already on Kwetuu?{" "}
             <Link
               to="/auth"
               search={{ mode: "signin" }}
@@ -224,8 +214,129 @@ function Landing() {
             >
               Sign in
             </Link>{" "}
-            to manage your business.
+            to manage your profile or your store.
           </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="categories-heading" className="mx-auto max-w-6xl px-5 pb-20">
+        <h2 id="categories-heading" className="text-3xl md:text-4xl">
+          Browse by category
+        </h2>
+        <ul className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {TALENT_CATEGORIES.map((category) => (
+            <li key={category.slug}>
+              <Link
+                to="/discover"
+                search={discoverSearch({ category: category.slug })}
+                className="flex h-full flex-col rounded-2xl border border-border bg-card p-4 shadow-soft transition-colors hover:border-primary"
+              >
+                <span className="font-semibold">{category.name}</span>
+                <span className="mt-1 text-xs text-muted-foreground">
+                  {category.subcategories
+                    .slice(0, 3)
+                    .map((sub) => sub.name)
+                    .join(", ")}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="ways-heading" className="bg-secondary py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <h2 id="ways-heading" className="text-3xl md:text-4xl">
+            Three ways to use Kwetuu
+          </h2>
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3">
+            <div className="flex flex-col rounded-[2rem] bg-card p-7">
+              <CalendarCheck className="size-7 text-primary" strokeWidth={1.5} aria-hidden="true" />
+              <h3 className="mt-4 font-display text-2xl">Hire or book someone</h3>
+              <p className="mt-2 flex-1 text-sm text-muted-foreground">
+                Search profiles, check their work and reviews, then book a date, ask for a quote or
+                post a project for talent to bid on. No business account needed.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Link
+                  to="/discover"
+                  search={discoverSearch()}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+                >
+                  Find talent <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/projects"
+                  search={projectsSearch()}
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-foreground/15 px-5 py-3 text-sm font-semibold"
+                >
+                  <Briefcase className="size-4" aria-hidden="true" /> Open projects
+                </Link>
+              </div>
+            </div>
+            <div className="flex flex-col rounded-[2rem] bg-ink p-7 text-sand">
+              <UserRound className="size-7 text-accent" strokeWidth={1.5} aria-hidden="true" />
+              <h3 className="mt-4 font-display text-2xl text-background">Offer your talent</h3>
+              <p className="mt-2 flex-1 text-sm text-sand/80">
+                Make a free profile with your work, services and prices. Take bookings and quote
+                requests, bid on projects and apply for opportunities. Adults only.
+              </p>
+              <div className="mt-6">
+                <Link
+                  to="/auth"
+                  search={{ mode: "signup" }}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+                >
+                  Create my profile <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+            <div className="flex flex-col rounded-[2rem] bg-card p-7">
+              <Megaphone className="size-7 text-primary" strokeWidth={1.5} aria-hidden="true" />
+              <h3 className="mt-4 font-display text-2xl">Organisations and sponsors</h3>
+              <p className="mt-2 flex-1 text-sm text-muted-foreground">
+                Post calls for talent, competitions, grants, sponsorships and jobs, then review the
+                people who apply.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Link
+                  to="/opportunities"
+                  search={opportunitiesSearch()}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+                >
+                  See opportunities <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 py-20 md:grid-cols-2">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">
+            Independent stores
+          </p>
+          <h2 className="mt-3 text-4xl md:text-5xl">Shop from independent stores too.</h2>
+          <p className="mt-4 max-w-lg text-muted-foreground">
+            Businesses on Kwetuu can still run their stock, sales and a branded online shop. Browse
+            the stores, or open your own.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              to="/stores"
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3.5 font-semibold text-background"
+            >
+              <Store className="size-4" aria-hidden="true" /> Browse stores
+            </Link>
+            <Link
+              to="/auth"
+              search={{ mode: "signup" }}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-foreground/15 px-6 py-3.5 font-semibold"
+            >
+              Start your store <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
         <HeroVisual shops={featuredShops} />
       </section>

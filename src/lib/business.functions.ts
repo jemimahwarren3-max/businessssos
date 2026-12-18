@@ -5,6 +5,7 @@ import {
   checkPaymentSchema,
   convertQuoteSchema,
   createBusinessSchema,
+  createTalentBusinessSchema,
   createInviteSchema,
   createStaffAccountSchema,
   applyDepositSchema,
@@ -149,6 +150,7 @@ import {
   adjustStock,
   convertQuote,
   createBusinessRecord,
+  createTalentBusinessRecord,
   createCategory,
   createCustomer,
   createExpense,
@@ -297,7 +299,9 @@ export const createBusiness = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => parseAndSanitize(createBusinessSchema, data))
   .handler(async ({ data, context }) => {
     try {
-      const businessId = await createBusinessRecord(context.supabase as Db, context.userId, data);
+      const businessId = await createBusinessRecord(context.supabase as Db, context.userId, data, {
+        businessTools: true,
+      });
       return { ok: true as const, businessId };
     } catch (error) {
       const message =
@@ -306,6 +310,29 @@ export const createBusiness = createServerFn({ method: "POST" })
           : "We couldn't create your business. Please try again.";
       console.error("[createBusiness]", error);
       return { ok: false as const, error: message };
+    }
+  });
+
+export const createTalentBusiness = createServerFn({ method: "POST" })
+  .middleware(authAndRateLimit)
+  .inputValidator((data: unknown) => parseAndSanitize(createTalentBusinessSchema, data))
+  .handler(async ({ data, context }) => {
+    try {
+      const businessId = await createTalentBusinessRecord(
+        context.supabase as Db,
+        context.userId,
+        data,
+      );
+      return { ok: true as const, businessId };
+    } catch (error) {
+      console.error("[createTalentBusiness]", error);
+      return {
+        ok: false as const,
+        error:
+          error instanceof Error && error.message
+            ? error.message
+            : "We couldn't start your profile. Please try again.",
+      };
     }
   });
 

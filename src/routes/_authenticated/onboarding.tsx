@@ -4,7 +4,17 @@ import { createFileRoute, isRedirect, Link, redirect, useNavigate } from "@tanst
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Briefcase, Check, Loader2, Store } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  CalendarCheck,
+  Check,
+  Loader2,
+  Megaphone,
+  Store,
+  UserRound,
+} from "lucide-react";
 import {
   OnboardingCard,
   OnboardingHeading,
@@ -20,7 +30,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createBusiness, completeOnboarding, getWorkspace } from "@/lib/business.functions";
+import {
+  createBusiness,
+  createTalentBusiness,
+  completeOnboarding,
+  getWorkspace,
+} from "@/lib/business.functions";
 import { onboardingPageDestination } from "@/lib/auth/post-auth-destination";
 import { PLAN_MONTHLY_USD, TRIAL_LENGTH_LABEL, planAmountZig } from "@/lib/billing-plans";
 import {
@@ -57,8 +72,12 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
   },
   head: () => ({
     meta: [
-      { title: `Set up your business | ${BRAND.name}` },
-      { name: "description", content: "Create your business workspace on Kwetuu." },
+      { title: `Get started | ${BRAND.name}` },
+      {
+        name: "description",
+        content:
+          "Make a talent profile, hire someone, post opportunities or open a store on Kwetuu.",
+      },
     ],
   }),
   component: Onboarding,
@@ -116,6 +135,7 @@ function Onboarding() {
   const existingId = workspace.data?.business.id ?? null;
 
   const [step, setStep] = useState(0);
+  const [role, setRole] = useState<"choose" | "talent" | "shop">("choose");
   const [loadTimedOut, setLoadTimedOut] = useState(false);
   const [form, setForm] = useState<CreateBusinessInput>({
     name: "",
@@ -290,6 +310,9 @@ function Onboarding() {
     return null;
   }
 
+  if (role === "choose") return <RoleChooser onPick={setRole} />;
+  if (role === "talent") return <TalentQuickStart onBack={() => setRole("choose")} />;
+
   const canContinue = (() => {
     switch (step) {
       case 0:
@@ -320,7 +343,9 @@ function Onboarding() {
           <ArrowLeft className="size-4" aria-hidden="true" /> Back
         </Button>
       ) : (
-        <span />
+        <Button type="button" variant="ghost" className="gap-1.5" onClick={() => setRole("choose")}>
+          <ArrowLeft className="size-4" aria-hidden="true" /> Other options
+        </Button>
       )}
       {step < totalSteps - 1 ? (
         <Button
@@ -811,6 +836,162 @@ function Onboarding() {
           </OnboardingCard>
         </>
       ) : null}
+    </OnboardingShell>
+  );
+}
+
+function RoleChooser({ onPick }: { onPick: (role: "talent" | "shop") => void }) {
+  const choice =
+    "flex w-full items-start gap-4 rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:border-primary";
+  return (
+    <OnboardingShell step={0} totalSteps={1} stepTitle="Get started" badge="Karibu · Welcome home">
+      <OnboardingHeading
+        title="What brings you to Kwetuu?"
+        description="Pick the one that fits best. You can do the others later from the same account."
+      />
+      <div className="mt-6 space-y-3">
+        <button type="button" className={choice} onClick={() => onPick("talent")}>
+          <UserRound className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            <span className="block font-semibold">I offer a talent or service</span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              Make a profile with your work and prices, take bookings and quotes, bid on projects.
+            </span>
+          </span>
+        </button>
+        <Link to="/discover" search={discoverSearch()} className={choice}>
+          <CalendarCheck className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            <span className="block font-semibold">I want to hire or book someone</span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              No setup needed. Search talent, then book, ask for a quote or post a project.
+            </span>
+          </span>
+        </Link>
+        <Link to="/my-organisation" className={choice}>
+          <Megaphone className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            <span className="block font-semibold">I represent an organisation or sponsor</span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              Set up your organisation page and post calls for talent, grants or sponsorships.
+            </span>
+          </span>
+        </Link>
+        <button type="button" className={choice} onClick={() => onPick("shop")}>
+          <Store className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            <span className="block font-semibold">I run a shop or business</span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              Stock, sales, invoices and a branded online store.
+            </span>
+          </span>
+        </button>
+      </div>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        Already booked or asked someone for a quote?{" "}
+        <Link to="/requests" className="font-medium underline">
+          See your requests
+        </Link>
+        .
+      </p>
+    </OnboardingShell>
+  );
+}
+
+function TalentQuickStart({ onBack }: { onBack: () => void }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const start = useServerFn(createTalentBusiness);
+  const [name, setName] = useState("");
+  const [city, setCity] = useState("");
+  const [phone, setPhone] = useState("");
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const result = await start({ data: { name, city, phone } });
+      if (!result?.ok) throw new Error(result?.error ?? "We couldn't start your profile.");
+      return result.businessId;
+    },
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ["workspace"] });
+      toast.success("Welcome. Now add your work and prices.");
+      navigate({ to: "/profile", replace: true });
+    },
+    onError: (error: Error) => toast.error(readableError(error, "We couldn't start your profile.")),
+  });
+
+  const ready = name.trim().length >= 2 && city.trim().length >= 2;
+
+  return (
+    <OnboardingShell
+      step={0}
+      totalSteps={2}
+      stepTitle="Your talent profile"
+      badge="Karibu · Welcome home"
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button type="button" variant="outline" className="gap-1.5" onClick={onBack}>
+            <ArrowLeft className="size-4" aria-hidden="true" /> Back
+          </Button>
+          <Button
+            type="button"
+            className="ml-auto gap-1.5 rounded-full px-6"
+            disabled={!ready || mutation.isPending}
+            onClick={() => mutation.mutate()}
+          >
+            {mutation.isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : null}
+            Continue to my profile <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
+      }
+    >
+      <OnboardingHeading
+        title="Let's start your profile"
+        description="Two details now. Next you add your categories, photos, work and prices, then publish when you are ready."
+      />
+      <OnboardingCard>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="talent-name">Your name or stage name</Label>
+            <Input
+              id="talent-name"
+              autoFocus
+              maxLength={120}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="h-11"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="talent-city">Town or city</Label>
+            <Input
+              id="talent-city"
+              maxLength={80}
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="Gweru"
+              className="h-11"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="talent-phone">WhatsApp or phone number (optional)</Label>
+            <Input
+              id="talent-phone"
+              type="tel"
+              maxLength={40}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+263 77 000 0000"
+              className="h-11"
+            />
+            <p className="text-xs text-muted-foreground">
+              Kept private. Clients message you through Kwetuu.
+            </p>
+          </div>
+        </div>
+      </OnboardingCard>
     </OnboardingShell>
   );
 }

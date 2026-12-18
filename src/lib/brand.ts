@@ -13,9 +13,9 @@ export function pageTitle(page: string): string {
 }
 
 export const HOME_SEO = {
-  title: "Kwetuu | Discover independent shops, or open your own",
+  title: "Kwetuu | Find, book and hire Zimbabwean talent",
   description:
-    "Shop independent businesses across Zimbabwe, explore unique products, or create your own online store with a website that feels like your brand.",
+    "Find photographers, designers, developers, musicians, tutors, caterers and more across Zimbabwe. Book them, ask for a quote, post a project or share an opportunity. Independent stores sell here too.",
   ogDescription:
-    "A Zimbabwe-first marketplace and the easiest way for a small business to launch its own online store.",
+    "A Zimbabwe-first talent marketplace: profiles, bookings, quotes, projects and opportunities in one place.",
 } as const;
