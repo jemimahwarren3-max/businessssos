@@ -45,7 +45,16 @@ test.describe("talent sign-up", () => {
     await page.getByRole("button", { name: /Continue to my profile/ }).click();
 
     await page.waitForURL(/\/profile/, { timeout: 30_000 });
-    await expect(page.getByText(/18 or older/)).toBeVisible();
+    try {
+      await expect(page.getByText(/18 or older/)).toBeVisible({ timeout: 20_000 });
+    } catch (error) {
+      // Print what the person sees, so a failure on CI can be read from the log.
+      console.log(`[talent-journey] url ${page.url()}`);
+      console.log(
+        `[talent-journey] page text\n${(await page.locator("body").innerText()).slice(0, 1500)}`,
+      );
+      throw error;
+    }
 
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: /Finish my profile|Edit profile/ })).toBeVisible({

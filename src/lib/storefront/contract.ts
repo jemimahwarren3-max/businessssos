@@ -542,6 +542,11 @@ const adminProductSchema = z.object({
   sizeGuide: optionalText,
 });
 
+const checklistFlag = z
+  .boolean()
+  .nullish()
+  .transform((value) => value === true);
+
 export const adminStoreSchema = z.object({
   currency: z.string(),
   categories: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
@@ -588,15 +593,17 @@ export const adminStoreSchema = z.object({
       previewedAt: z.string().nullable(),
     })
     .nullable(),
+  // A business with no storefront row yet (every new talent) gets null for
+  // "published" from get_storefront_admin. Null means the step is not done.
   checklist: z.object({
-    name: z.boolean(),
-    template: z.boolean(),
-    products: z.boolean(),
-    payments: z.boolean(),
-    fulfilment: z.boolean(),
-    policies: z.boolean(),
-    previewed: z.boolean(),
-    published: z.boolean(),
+    name: checklistFlag,
+    template: checklistFlag,
+    products: checklistFlag,
+    payments: checklistFlag,
+    fulfilment: checklistFlag,
+    policies: checklistFlag,
+    previewed: checklistFlag,
+    published: checklistFlag,
   }),
   products: z.array(adminProductSchema),
   orders: z.array(
