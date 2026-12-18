@@ -45,7 +45,8 @@ export async function untypedRpc(
     name: string,
     params: Record<string, unknown>,
   ) => Promise<RpcResult>;
-  return rpc(fn, args);
+  // Call through the client so supabase-js keeps its `this` binding.
+  return rpc.call(client, fn, args);
 }
 
 /** Our talent functions raise B0001 (validation) and B0002 (permission) with plain messages. */

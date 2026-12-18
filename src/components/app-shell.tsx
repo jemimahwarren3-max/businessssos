@@ -74,7 +74,7 @@ import { friendlyDate } from "@/lib/format";
 import { clearOfflineCacheOnLogout } from "@/lib/offline/db";
 import { HEADER_HINTS, MAIN_NAV_HINTS } from "@/lib/nav-hints";
 import { isCommerceModel, navShowsServicesFirst, type CommerceModel } from "@/lib/commerce-model";
-import { businessToolsEnabled, withoutBusinessTools } from "@/lib/business-tools";
+import { businessToolsEnabled, primaryNavPaths, withoutBusinessTools } from "@/lib/business-tools";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -211,8 +211,6 @@ function navGroupsFor(model: CommerceModel): { label: string; items: NavItem[] }
   ];
 }
 
-const PRIMARY_NAV_PATHS = ["/dashboard", "/sales", "/inventory", "/online-orders", "/reports"];
-
 function navPermissionAllowed(permission: string, permissions: string[]) {
   if (permissions.includes(permission)) return true;
   if (permission === "inventory.import" && permissions.includes("inventory.view")) return true;
@@ -225,12 +223,16 @@ function visibleNavItems(items: NavItem[], permissions: string[]) {
   );
 }
 
-function mobileNavFor(groups: { items: NavItem[] }[], permissions: string[]) {
+function mobileNavFor(
+  groups: { items: NavItem[] }[],
+  permissions: string[],
+  primaryPaths: string[],
+) {
   const nav = groups.flatMap((group) => group.items);
   return visibleNavItems(
     [
       { to: "/dashboard", label: "Home", icon: LayoutDashboard },
-      ...PRIMARY_NAV_PATHS.slice(1).map((to) => nav.find((item) => item.to === to)),
+      ...primaryPaths.slice(1).map((to) => nav.find((item) => item.to === to)),
     ].filter((item): item is NavItem => item !== undefined),
     permissions,
   );
@@ -505,7 +507,8 @@ export function AppShell({
     .map((group) => ({ ...group, items: withoutBusinessTools(group.items, toolsEnabled) }))
     .filter((group) => group.items.length > 0);
   const permissions = Array.isArray(workspace.data?.permissions) ? workspace.data.permissions : [];
-  const mobileNav = mobileNavFor(groups, permissions);
+  const primaryPaths = primaryNavPaths(toolsEnabled);
+  const mobileNav = mobileNavFor(groups, permissions, primaryPaths);
   const moreNav = visibleNavItems(
     [
       ...groups.flatMap((group) => group.items),
@@ -514,7 +517,7 @@ export function AppShell({
     permissions,
   ).filter(
     (item, index, items) =>
-      !PRIMARY_NAV_PATHS.includes(item.to) &&
+      !primaryPaths.includes(item.to) &&
       (item.to !== "/settings/billing" || billingEnabled) &&
       items.findIndex((candidate) => candidate.to === item.to) === index,
   );

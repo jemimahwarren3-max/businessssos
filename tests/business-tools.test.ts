@@ -3,6 +3,7 @@ import {
   BUSINESS_TOOL_PATHS,
   businessToolsEnabled,
   isBusinessToolPath,
+  primaryNavPaths,
   withoutBusinessTools,
 } from "@/lib/business-tools";
 
@@ -58,5 +59,17 @@ describe("business tools switch", () => {
       (file) => "/" + file.replace(/\.tsx$/, ""),
     );
     for (const path of BUSINESS_TOOL_PATHS) expect(routes).toContain(path);
+  });
+});
+
+describe("phone navigation bar", () => {
+  it("leads with the shop counter when Business tools are on", () => {
+    expect(primaryNavPaths(true)).toContain("/sales");
+  });
+
+  it("leads with the profile and messages for a talent with tools off", () => {
+    const paths = primaryNavPaths(false);
+    expect(paths).toEqual(expect.arrayContaining(["/profile", "/messages"]));
+    expect(paths.some((path) => isBusinessToolPath(path))).toBe(false);
   });
 });
