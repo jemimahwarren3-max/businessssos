@@ -177,6 +177,44 @@ describeStaging("talent marketplace journey", () => {
     expect(requests!.n).toBeGreaterThanOrEqual(1);
   }, 90_000);
 
+  it("hirer orders a custom piece, talent prices it, hirer accepts, talent records payment", async () => {
+    const [req] = await asUser<{ id: string }>(
+      hirer,
+      `select public.request_custom_order('${slug}', null, 'Chipo Banda', '0771234567', 'A framed print of our family photo, A3 size.', current_date + 21, 'either', true)->>'order_id' as id;`,
+    );
+    const orderId = req!.id;
+    expect(orderId).toBeTruthy();
+    await asUser(
+      talent,
+      `select public.quote_talent_custom_order('${orderId}', 35, 'Includes the frame');`,
+    );
+    await asUser(hirer, `select public.respond_my_custom_order('${orderId}', 'accept');`);
+    await asUser(
+      talent,
+      `select public.record_talent_custom_order_payment('${orderId}', 'Paid in cash');`,
+    );
+    const [mine] = await asUser<{ status: string; payment: string }>(
+      hirer,
+      `select e->>'status' as status, e->>'payment_status' as payment from jsonb_array_elements(public.get_my_talent_custom_orders()) e where e->>'id' = '${orderId}';`,
+    );
+    expect(mine!.status).toBe("accepted");
+    expect(mine!.payment).toBe("paid");
+  }, 90_000);
+
+  it("admin verifies the talent's identity and the public profile shows it", async () => {
+    await asServiceRole(
+      `select public.admin_set_talent_verification('${biz}', 'identity', true, 'Integration test', '${orgOwner}');`,
+    );
+    const [shown] = await sql<{ hit: boolean }>(`
+      set local role anon;
+      select exists (
+        select 1 from jsonb_array_elements(public.get_public_talent_profile('${slug}')->'verifications') v
+        where v->>'kind' = 'identity'
+      ) as hit;
+    `);
+    expect(shown!.hit).toBe(true);
+  }, 90_000);
+
   it("hirer posts a project, talent bids, hirer hires", async () => {
     const [project] = await asUser<{ id: string }>(
       hirer,

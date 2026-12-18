@@ -19,6 +19,8 @@ test.describe("talent marketplace pages", () => {
       const response = await page.goto(path);
       expect(response?.status()).toBeLessThan(500);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // The page must load its data, not only its heading.
+      await expect(page.getByText(/not available right now|could not be loaded/i)).toHaveCount(0);
     });
   }
 });
