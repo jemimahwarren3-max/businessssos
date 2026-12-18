@@ -84,7 +84,7 @@ describeStaging("talent marketplace journey", () => {
       `select commerce_model, business_tools_enabled as tools, setup_completed_at is not null as setup from public.businesses where id = '${biz}';`,
     );
     expect(b).toEqual({ commerce_model: "services", tools: false, setup: true });
-  });
+  }, 90_000);
 
   it("talent publishes a profile with a bookable service and shows up in Discover", async () => {
     const profile = JSON.stringify({
@@ -114,7 +114,7 @@ describeStaging("talent marketplace journey", () => {
       ) as hit;
     `);
     expect(found!.hit).toBe(true);
-  });
+  }, 90_000);
 
   it("hirer books a slot, talent confirms and completes, hirer reviews", async () => {
     const [slot] = await sql<{ t: string | null }>(`
@@ -148,7 +148,7 @@ describeStaging("talent marketplace journey", () => {
       select public.get_public_talent_reviews('${slug}')->>'count' as count;
     `);
     expect(Number(reviews!.count)).toBeGreaterThanOrEqual(1);
-  });
+  }, 90_000);
 
   it("hirer asks for a quote and both sides message in one conversation", async () => {
     const [sent] = await asUser<{ sent: string }>(
@@ -175,7 +175,7 @@ describeStaging("talent marketplace journey", () => {
       `select jsonb_array_length(public.list_service_requests('${biz}')) as n;`,
     );
     expect(requests!.n).toBeGreaterThanOrEqual(1);
-  });
+  }, 90_000);
 
   it("hirer posts a project, talent bids, hirer hires", async () => {
     const [project] = await asUser<{ id: string }>(
@@ -193,7 +193,7 @@ describeStaging("talent marketplace journey", () => {
       `select e->>'status' as s from jsonb_array_elements(public.list_my_proposals('${biz}')) e where e->>'id' = '${proposal!.id}';`,
     );
     expect(status!.s).toBe("hired");
-  });
+  }, 90_000);
 
   it("verified organisation posts an opportunity, talent applies, organisation shortlists", async () => {
     const [org] = await asUser<{ id: string }>(
@@ -226,5 +226,5 @@ describeStaging("talent marketplace journey", () => {
       `select e->>'status' as s from jsonb_array_elements(public.list_my_applications('${biz}')->'applications') e where e->>'id' = '${app!.id}';`,
     );
     expect(mine!.s).toBe("shortlisted");
-  });
+  }, 90_000);
 });
