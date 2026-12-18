@@ -174,6 +174,9 @@ export const STAGING_MIGRATION_MANIFEST = [
   { file: "20261216120000_talent_custom_orders.sql" },
   { file: "20261216130000_talent_projects.sql" },
   { file: "20261216140000_talent_opportunities.sql" },
+  // Always re-apply after 20261103120000_one_month_trial.sql, which this manifest
+  // re-applies and which restores an older create_business_with_owner body.
+  { file: "20261218090000_create_business_commerce_model.sql" },
 ];
 
 /** Readiness probes for master-checklist verification (staging). */

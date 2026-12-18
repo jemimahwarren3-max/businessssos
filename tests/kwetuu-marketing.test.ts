@@ -35,22 +35,24 @@ describe("Kwetuu public site contract", () => {
     expect(EMPTY_MARKETPLACE.shops).toEqual([]);
   });
 
-  it("puts Sign in in the public nav before Start a store", () => {
+  it("leads the public nav with talent and puts Sign in before Join", () => {
     expect(MARKETING_NAV.map((item) => item.label)).toEqual([
-      "Browse stores",
-      "Store designs",
+      "Find talent",
+      "Projects",
+      "Opportunities",
+      "Stores",
       "Pricing",
-      "Android app",
       "FAQ",
     ]);
     expect(MARKETING_EXISTING_STORE_PROMPT).toBe(
-      "Already have a Kwetuu store? Sign in to manage your business.",
+      "Already on Kwetuu? Sign in to manage your profile or your store.",
     );
     const shell = readFileSync("src/components/marketing-shell.tsx", "utf8");
     const hero = readFileSync("src/routes/index.tsx", "utf8");
     expect(shell).toContain('search={{ mode: "signin" }}');
-    expect(shell.indexOf("Sign in")).toBeLessThan(shell.indexOf("Start a store"));
-    expect(hero).toContain("Already have a Kwetuu store?");
+    expect(shell.indexOf("Sign in")).toBeLessThan(shell.indexOf("MARKETING_JOIN_LABEL}"));
+    expect(hero).toContain("Already on Kwetuu?");
+    expect(hero).toContain("TALENT_CATEGORIES");
     expect(hero).toContain('search={{ mode: "signin" }}');
   });
 

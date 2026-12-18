@@ -33,3 +33,20 @@ export function businessToolsEnabled(value: unknown): boolean {
 export function withoutBusinessTools<T extends { to: string }>(items: T[], enabled: boolean): T[] {
   return enabled ? items : items.filter((item) => !isBusinessToolPath(item.to));
 }
+
+const SHOP_PRIMARY_NAV_PATHS = ["/dashboard", "/sales", "/inventory", "/online-orders", "/reports"];
+const TALENT_PRIMARY_NAV_PATHS = [
+  "/dashboard",
+  "/profile",
+  "/messages",
+  "/bookings",
+  "/online-orders",
+];
+
+/**
+ * The few links shown in the bottom bar on phones. With Business tools off the
+ * account is a talent first, so the bar leads with the profile and messages.
+ */
+export function primaryNavPaths(toolsEnabled: boolean): string[] {
+  return toolsEnabled ? SHOP_PRIMARY_NAV_PATHS : TALENT_PRIMARY_NAV_PATHS;
+}

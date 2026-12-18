@@ -45,7 +45,8 @@ async function untypedRpc(
     name: string,
     params: Record<string, unknown>,
   ) => Promise<{ data: Json | null; error: { message?: string } | null }>;
-  return rpc(fn, args);
+  // Call through the client so supabase-js keeps its `this` binding.
+  return rpc.call(supabaseAdmin, fn, args);
 }
 
 export type AdminStats = {

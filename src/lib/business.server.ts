@@ -445,6 +445,7 @@ export async function createBusinessRecord(
   supabase: Db,
   userId: string,
   input: CreateBusinessInput,
+  options: { businessTools?: boolean } = {},
 ) {
   // Do not call loadWorkspace here, that RPC-heavy path can fail on a missing
   // feature-flag function and block first-time create. Membership is enough.
@@ -480,6 +481,22 @@ export async function createBusinessRecord(
         : null;
   if (!businessIdStr) dbFail("create business", new Error("Unexpected create business response."));
 
+  // New businesses start with business tools off (talent profiles). A shop
+  // created through the store wizard turns them on. Best-effort: the
+  // workspace treats an unknown value as on, so a failure never hides a screen.
+  if (options.businessTools !== undefined) {
+    const tools = await (
+      supabase.rpc as unknown as (
+        fn: string,
+        args: Record<string, unknown>,
+      ) => Promise<{ error: { message: string } | null }>
+    )("set_business_tools_enabled", {
+      _business_id: businessIdStr,
+      _enabled: options.businessTools,
+    });
+    if (tools.error) console.error("[createBusiness] business tools switch", tools.error.message);
+  }
+
   // Best-effort, the business itself is already fully committed above, so a
   // failure here shouldn't roll anything back or block the user.
   await supabase.from("notifications").insert({
@@ -502,6 +519,82 @@ export async function createBusinessRecord(
   });
 
   return businessIdStr;
+}
+
+/**
+ * Talent quick start: a profile-first business with shop tools off, setup
+ * and onboarding marked done so the person lands on their profile editor,
+ * not the shop setup checklist.
+ */
+export async function createTalentBusinessRecord(
+  supabase: Db,
+  userId: string,
+  input: { name: string; city: string; phone: string },
+): Promise<string> {
+  // Business names are unique platform-wide, but people share names. The
+  // business name is internal for a talent (the profile has its own display
+  // name), so fall back to "Name, City" and then a short suffix.
+  const suffix = Math.random().toString(36).slice(2, 6);
+  const candidates = [
+    input.name,
+    `${input.name}, ${input.city}`.slice(0, 120),
+    `${input.name.slice(0, 110)} ${suffix}`,
+  ];
+  let businessId: string | null = null;
+  for (const [index, candidate] of candidates.entries()) {
+    try {
+      businessId = await createTalentBusinessAttempt(supabase, userId, input, candidate);
+      break;
+    } catch (error) {
+      const taken = error instanceof Error && /already taken/i.test(error.message);
+      if (!taken || index === candidates.length - 1) throw error;
+    }
+  }
+  if (!businessId) throw new Error("We couldn't start your profile. Please try again.");
+  await markSetupComplete(supabase, businessId);
+  await markOnboardingComplete(supabase, userId);
+  await cacheDel(workspaceCacheKey(userId));
+  return businessId;
+}
+
+async function createTalentBusinessAttempt(
+  supabase: Db,
+  userId: string,
+  input: { name: string; city: string; phone: string },
+  businessName: string,
+): Promise<string> {
+  return createBusinessRecord(
+    supabase,
+    userId,
+    {
+      name: businessName,
+      businessType: "services",
+      currency: "USD",
+      phone: input.phone,
+      address: input.city,
+      businessPath: "management",
+      onboardingConfig: {
+        sellingChannel: "online",
+        isExistingBusiness: true,
+        hasPhysicalLocation: false,
+        subcategory: "",
+        businessPhone: input.phone,
+        sellsProducts: false,
+        sellsServices: true,
+        paymentMethods: ["cash"],
+        allowsCredit: false,
+        allowsLayby: false,
+        tracksStock: false,
+        pricingModel: "retail",
+        offersDelivery: false,
+        offersCollection: false,
+        hasMultipleBranches: false,
+        hasEmployees: false,
+        completedSteps: [],
+      },
+    },
+    { businessTools: false },
+  );
 }
 
 export async function markOnboardingComplete(supabase: Db, userId: string): Promise<void> {
